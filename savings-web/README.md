@@ -1,5 +1,7 @@
 # SRA Savings — เว็บไซต์และแอป (Vercel + Supabase)
 
+เว็บจริง: https://sra-savings.vercel.app
+
 | ส่วน | อยู่ที่ | ขึ้นระบบอย่างไร |
 |---|---|---|
 | เว็บไซต์ `/` · แอป `/app/` · คู่มือ `/manual/` | `web/` | push ขึ้น branch หลัก แล้ว Vercel เผยแพร่ให้เอง (Root Directory = `savings-web`) |
