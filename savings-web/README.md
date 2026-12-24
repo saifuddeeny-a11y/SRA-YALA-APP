@@ -19,5 +19,8 @@ import 'https://raw.githubusercontent.com/saifuddeeny-a11y/SRA-YALA-APP/<SHA>/sa
 
 (`verify_jwt = false` เพราะ API มีระบบเข้าสู่ระบบของตัวเอง)
 
+## การเข้าระบบของสมาชิก
+ใช้ชื่อ-นามสกุล (หรือรหัสสมาชิก) กับรหัสผ่าน รหัสเริ่มต้นของโครงการอยู่ในตาราง `app_secrets` คีย์ `DEFAULT_MEMBER_PASSWORD` **ห้ามเขียนลง repo**
+
 ## กู้รหัสผู้ดูแลระบบ
 ใส่ค่า SHA-256 ของรหัสสุ่มลงตาราง `app_secrets` คีย์ `SETUP_CODE_HASH` แล้วเปิด `/app/#setup` เพื่อตั้งรหัสผ่านใหม่ รหัสใช้ได้ครั้งเดียว

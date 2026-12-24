@@ -229,7 +229,7 @@
   .chq { padding: 10px 0; border-top: 1px solid var(--line); } .chq:first-of-type { border-top: 0; }
   .chq .chips { margin-top: 4px; gap: 6px; }
 
-  /* ---------- บัตร PIN / แถบติดตั้ง ---------- */
+  /* ---------- บัตรรหัสผ่าน/ แถบติดตั้ง ---------- */
   .pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
   .pin { border: 1.5px dashed #9fb5ab; border-radius: 12px; padding: 12px 14px; background: #fff; break-inside: avoid; font-size: 14px; }
   .pin b { font-family: var(--font-head); } .pin .nm { font-size: 16px; }
@@ -417,12 +417,12 @@ var CFG = window.SRA_CFG;
       '<h2 style="margin-bottom:2px">' + esc(CFG.appName) + '</h2><p class="muted small" style="margin:0 0 16px">' + esc(CFG.org) + ' · ระบบออมทรัพย์กลุ่มอาชีพ และคลินิกแก้หนี้</p>' +
       '<div id="lmsg"' + (msg ? ' class="msg ' + (type || 'err') + '"' : ' hidden') + ' role="alert">' + esc(msg || '') + '</div>' +
       segHtml('mode', mode, [['member', '👤 สมาชิก'], ['staff', '🧑‍💼 เจ้าหน้าที่']]) +
-      '<label class="fld"><span id="lu">รหัสสมาชิก</span><input name="u" autocomplete="username" required></label>' +
-      '<label class="fld"><span id="lp">PIN</span><input name="p" type="password" autocomplete="current-password" required></label>' +
+      '<label class="fld"><span id="lu">ชื่อ-นามสกุล</span><input name="u" autocomplete="username" required></label>' +
+      '<label class="fld"><span id="lp">รหัสผ่าน</span><input name="p" type="password" autocomplete="current-password" required></label>' +
       '<button class="btn block" id="lbtn" type="submit">เข้าสู่ระบบ</button>' +
       '<p class="muted small" style="margin:14px 0 0;text-align:center">ลืมรหัส? ติดต่อเจ้าหน้าที่กลุ่มอาชีพ' + (CFG.phone ? ' โทร ' + esc(CFG.phone) : '') + '</p><p class="small" style="margin:8px 0 0;text-align:center"><a href="/">หน้าเว็บไซต์</a> &nbsp; <a href="/manual/">คู่มือการใช้งาน</a></p></form></div>';
     const f = $('#lf');
-    const sync = m => { mode = m; $('#lu').textContent = m === 'staff' ? 'ชื่อผู้ใช้' : 'รหัสสมาชิก'; $('#lp').textContent = m === 'staff' ? 'รหัสผ่าน' : 'PIN'; f.p.setAttribute('inputmode', m === 'staff' ? 'text' : 'numeric'); try { localStorage.setItem('ss_mode', m); } catch (e) { } };
+    const sync = m => { mode = m; $('#lu').textContent = m === 'staff' ? 'ชื่อผู้ใช้' : 'ชื่อ-นามสกุล (ไม่ต้องใส่คำนำหน้า)'; f.u.placeholder = m === 'staff' ? '' : 'เช่น อามีนะ ใจดี'; try { localStorage.setItem('ss_mode', m); } catch (e) { } };
     bindSeg(f, (k, v) => sync(v)); sync(mode);
     try { const last = localStorage.getItem('ss_user_' + mode); if (last) f.u.value = last; } catch (e) { }
     f.addEventListener('submit', e => {
@@ -456,7 +456,7 @@ var CFG = window.SRA_CFG;
   /* ================= SHELL ================= */
   const NAV_STAFF = [['dash', '📊', 'ภาพรวม'], ['entry', '✍️', 'บันทึก'], ['members', '👥', 'สมาชิก'], ['clinic', '🩺', 'คลินิกหนี้'], ['more', '☰', 'เพิ่มเติม']];
   const NAV_MEMBER = [['home', '🏠', 'หน้าแรก'], ['mysav', '💰', 'เงินออม'], ['clinic', '🩺', 'คลินิกหนี้'], ['chat', '💬', 'ผู้ช่วย'], ['me', '👤', 'ฉัน']];
-  const TITLES = { dash: 'ภาพรวมกลุ่มอาชีพ', entry: 'บันทึกรายการ', pins: 'ออก PIN', members: 'สมาชิก', member: 'ข้อมูลสมาชิก', clinic: 'คลินิกแก้หนี้', cmember: 'คลินิกแก้หนี้', more: 'เพิ่มเติม', groups: 'กลุ่มอาชีพ',
+  const TITLES = { dash: 'ภาพรวมกลุ่มอาชีพ', entry: 'บันทึกรายการ', pins: 'รหัสผ่านสมาชิก', members: 'สมาชิก', member: 'ข้อมูลสมาชิก', clinic: 'คลินิกแก้หนี้', cmember: 'คลินิกแก้หนี้', more: 'เพิ่มเติม', groups: 'กลุ่มอาชีพ',
     settings: 'ตั้งค่า', users: 'ผู้ใช้งาน', faq: 'คลังคำตอบแชตบอต', chatlog: 'คำถามที่ถามแชตบอต', chat: 'ผู้ช่วยการเงิน', home: 'หน้าแรก', mysav: 'เงินออมของฉัน', me: 'ข้อมูลของฉัน', ledger: 'รายรับ-รายจ่ายกลุ่ม', import: 'นำเข้า / อัปเดตข้อมูล', survey: 'แบบสอบถามก่อน-หลัง', sform: 'ตอบแบบสอบถาม', sdash: 'แบบสอบถามก่อน-หลัง', squestions: 'ข้อคำถามแบบสอบถาม' };
   const PARENT = { pins: 'members', member: 'members', cmember: 'clinic', groups: 'more', settings: 'more', users: 'more', faq: 'more', chatlog: 'more', ledger: 'more', import: 'more', sdash: 'more', squestions: 'sdash' };
   function shell() {
@@ -663,30 +663,31 @@ var CFG = window.SRA_CFG;
   let memQ = '', memG = '';
   VIEWS.members = function () {
     return '<div class="row" style="margin-bottom:12px"><input class="search grow" id="mq" placeholder="🔍 ค้นหาชื่อ รหัส เบอร์โทร" value="' + esc(memQ) + '"><button class="btn" id="mAdd">＋ เพิ่ม</button><button class="btn ghost" data-go="import">⬆ นำเข้า</button></div>' +
-      (isAdmin() ? '<div class="filters"><select id="mg">' + opt(D.groups.map(g => [g.id, g.name]), memG, 'ทุกกลุ่ม') + '</select><button class="btn sm ghost" data-go="pins">🔑 ออก PIN</button><button class="btn sm ghost" id="mcsv">⬇ CSV</button></div>' : '<div class="filters"><button class="btn sm ghost" data-go="pins">🔑 ออก PIN</button><button class="btn sm ghost" id="mcsv">⬇ CSV</button></div>') +
+      (isAdmin() ? '<div class="filters"><select id="mg">' + opt(D.groups.map(g => [g.id, g.name]), memG, 'ทุกกลุ่ม') + '</select><button class="btn sm ghost" data-go="pins">🔑 รหัสผ่าน</button><button class="btn sm ghost" id="mcsv">⬇ CSV</button></div>' : '<div class="filters"><button class="btn sm ghost" data-go="pins">🔑 รหัสผ่าน</button><button class="btn sm ghost" id="mcsv">⬇ CSV</button></div>') +
       '<p class="small muted" id="mcount"></p><div id="mlist"></div>';
   };
-  /* ---------- ออก PIN ให้สมาชิก + พิมพ์บัตร ---------- */
+  /* ---------- รหัสผ่านสมาชิก + พิมพ์บัตร ---------- */
   let PINS = null;
   VIEWS.pins = function () {
     const gid = isAdmin() ? ((PINS && PINS.gid) || memG || (D.groups[0] || {}).id) : D.user.groupId;
-    let h = '<div class="card noprint"><h3>🔑 ออก PIN ให้สมาชิก</h3><p class="small muted" style="margin-top:-4px">ระบบสุ่ม PIN 6 หลักให้ แล้วแสดงเป็นบัตรสำหรับพิมพ์แจก PIN แสดงครั้งเดียว เมื่อออกจากหน้านี้จะเปิดดูอีกไม่ได้</p>' +
-      (isAdmin() ? '<label class="fld"><span>กลุ่มอาชีพ</span><select id="pgG">' + opt(D.groups.map(g => [g.id, g.name]), gid) + '</select></label>' : '') + '<p class="small" id="pgN"></p>' +
-      '<div class="row"><button class="btn" id="pgNew">ออก PIN เฉพาะคนที่ยังไม่มี</button><button class="btn ghost" id="pgAll">ออก PIN ใหม่ทั้งกลุ่ม</button></div></div>';
+    let h = '<div class="card noprint"><h3>🔑 รหัสผ่านสมาชิก</h3><p class="small muted" style="margin-top:-4px">สมาชิกเข้าระบบด้วยชื่อ-นามสกุลกับรหัสผ่าน' + (D.defaultPw ? ' รหัสเริ่มต้นตอนนี้คือ <b>' + esc(D.defaultPw) + '</b>' : '') + ' เมื่อตั้งรหัสแล้วจะได้บัตรสำหรับพิมพ์แจก</p>' +
+      (isAdmin() ? '<label class="fld"><span>กลุ่มอาชีพ</span><select id="pgG">' + opt(D.groups.map(g => [g.id, g.name]), gid) + '</select></label>' : '') + '<p class="small" id="pgN"></p><div class="row">' +
+      (D.defaultPw ? '<button class="btn" id="pgNew">ตั้งรหัสเริ่มต้นให้คนที่ยังไม่มี</button><button class="btn ghost" id="pgDef">คืนรหัสเริ่มต้นทั้งกลุ่ม</button>' : '') + '<button class="btn ghost" id="pgAll">สุ่มรหัสใหม่ทั้งกลุ่ม</button></div></div>';
     if (PINS) h += '<div class="row noprint" style="margin-bottom:12px"><h3 class="grow" style="margin:0">' + esc(groupName(PINS.gid)) + ' ' + PINS.cards.length + ' คน</h3><button class="btn" id="pgPrint">🖨 พิมพ์บัตร</button><button class="btn ghost" id="pgCsv">⬇ CSV</button></div>' +
-      '<div class="pins">' + PINS.cards.map(c => '<div class="pin"><b class="nm">' + esc(c.name) + '</b><div class="cd"><span>รหัสสมาชิก</span><b>' + esc(c.memberNo) + '</b><span>PIN</span><b>' + esc(c.pin) + '</b></div><small>' + esc(location.origin) + '</small></div>').join('') + '</div>';
+      '<div class="pins">' + PINS.cards.map(c => '<div class="pin"><b class="nm">' + esc(c.name) + '</b><div class="cd"><span>รหัสผ่าน</span><b>' + esc(c.pin) + '</b><span>รหัสสมาชิก</span><span>' + esc(c.memberNo) + '</span></div><small>' + esc(location.origin) + '</small></div>').join('') + '</div>';
     return h;
   };
   BIND.pins = function () {
     const gid = () => isAdmin() ? $('#pgG').value : D.user.groupId;
-    const cnt = () => { const L = D.members.filter(m => m.groupId === gid() && truthy(m.active)), n = L.filter(m => !m.hasPin).length; $('#pgN').textContent = 'สมาชิก ' + L.length + ' คน ยังไม่มี PIN ' + n + ' คน'; $('#pgNew').disabled = !n; $('#pgAll').disabled = !L.length; };
+    const cnt = () => { const L = D.members.filter(m => m.groupId === gid() && truthy(m.active)), n = L.filter(m => !m.hasPin).length; $('#pgN').textContent = 'สมาชิก ' + L.length + ' คน ยังไม่มีรหัสผ่าน ' + n + ' คน'; if ($('#pgNew')) { $('#pgNew').disabled = !n; $('#pgDef').disabled = !L.length; } $('#pgAll').disabled = !L.length; };
     cnt(); if ($('#pgG')) $('#pgG').onchange = cnt;
-    const issue = all => { const g = gid(); busy(true); return api('issuePins', { groupId: g, all: all }).then(r => { busy(false); D = r.data; PINS = { gid: g, cards: r.cards }; render(); toast('ออก PIN แล้ว ' + r.cards.length + ' คน พิมพ์หรือบันทึกก่อนออกจากหน้านี้', 'ok'); }).catch(e => { busy(false); toast(e.message, 'err'); }); };
-    $('#pgNew').onclick = () => issue(false);
-    $('#pgAll').onclick = () => confirmBox('ออก PIN ใหม่ให้ทุกคนใน “' + esc(groupName(gid())) + '”? PIN เดิมของทุกคนจะใช้ไม่ได้ทันที', 'ออก PIN ใหม่').then(ok => ok && issue(true));
+    const issue = p => { const g = gid(); busy(true); return api('issuePins', Object.assign({ groupId: g }, p)).then(r => { busy(false); D = r.data; PINS = { gid: g, cards: r.cards }; render(); toast('ตั้งรหัสผ่านแล้ว ' + r.cards.length + ' คน' + (p.random ? ' พิมพ์หรือบันทึกก่อนออกจากหน้านี้' : ''), 'ok'); }).catch(e => { busy(false); toast(e.message, 'err'); }); };
+    const ask = (msg, ok, p) => confirmBox(msg + ' “' + esc(groupName(gid())) + '”? รหัสเดิมของทุกคนในกลุ่มจะใช้ไม่ได้ทันที', ok).then(y => y && issue(p));
+    if ($('#pgNew')) { $('#pgNew').onclick = () => issue({}); $('#pgDef').onclick = () => ask('คืนรหัสเริ่มต้นให้ทุกคนใน', 'คืนรหัสเริ่มต้น', { all: true }); }
+    $('#pgAll').onclick = () => ask('สุ่มรหัส 6 หลักคนละรหัสให้ทุกคนใน', 'สุ่มรหัสใหม่', { all: true, random: true });
     if (!PINS) return;
     $('#pgPrint').onclick = () => window.print();
-    $('#pgCsv').onclick = () => dlCsv('PIN-' + groupName(PINS.gid), [['memberNo', 'รหัสสมาชิก'], ['name', 'ชื่อ-นามสกุล'], ['pin', 'PIN']], PINS.cards);
+    $('#pgCsv').onclick = () => dlCsv('รหัสผ่าน-' + groupName(PINS.gid), [['name', 'ชื่อ-นามสกุล'], ['pin', 'รหัสผ่าน'], ['memberNo', 'รหัสสมาชิก']], PINS.cards);
   };
   function memList() { const q = memQ.toLowerCase(); return D.members.filter(m => (!memG || m.groupId === memG) && (!q || (m.memberNo + ' ' + m.name + ' ' + (m.phone || '')).toLowerCase().indexOf(q) !== -1)).sort((a, b) => String(a.memberNo).localeCompare(String(b.memberNo), 'th', { numeric: true })); }
   BIND.members = function () {
@@ -695,7 +696,7 @@ var CFG = window.SRA_CFG;
       $('#mcount').textContent = list.length + ' คน';
       $('#mlist').innerHTML = list.length ? '<div class="list">' + list.map(m => {
         const di = debtInfo(m.id);
-        return '<div class="li tap" data-go="member" data-arg="' + esc(m.id) + '"><div class="ic">' + (truthy(m.active) ? '👤' : '🚫') + '</div><div style="min-width:0"><div class="t">' + esc(m.name) + '</div><div class="s">' + esc(m.memberNo) + (isAdmin() ? ' · ' + esc(groupName(m.groupId)) : '') + (di.total ? ' · 🩺 หนี้ ' + short(di.total) : '') + (m.hasPin ? '' : ' · 🔑 ยังไม่ตั้ง PIN') + (truthy(m.active) ? '' : ' · ระงับ') + '</div></div>' +
+        return '<div class="li tap" data-go="member" data-arg="' + esc(m.id) + '"><div class="ic">' + (truthy(m.active) ? '👤' : '🚫') + '</div><div style="min-width:0"><div class="t">' + esc(m.name) + '</div><div class="s">' + esc(m.memberNo) + (isAdmin() ? ' · ' + esc(groupName(m.groupId)) : '') + (di.total ? ' · 🩺 หนี้ ' + short(di.total) : '') + (m.hasPin ? '' : ' · 🔑 ยังไม่ตั้งรหัสผ่าน') + (truthy(m.active) ? '' : ' · ระงับ') + '</div></div>' +
           '<div class="a">' + money(balanceOf(m.id)) + '<small>เงินออม</small></div></div>';
       }).join('') + '</div>' : '<div class="card empty">' + (D.members.length ? 'ไม่พบสมาชิก' : 'ยังไม่มีสมาชิก — กด “＋ เพิ่ม”') + '</div>';
     };
@@ -719,16 +720,16 @@ var CFG = window.SRA_CFG;
       '<div class="grid2"><label class="fld"><span>อาชีพ</span><input name="occupation" value="' + esc(r.occupation || '') + '"></label><label class="fld"><span>วันที่เป็นสมาชิก</span><input name="joinDate" type="date" value="' + esc(r.joinDate || '') + '"></label></div>' +
       '<div class="grid2"><label class="fld"><span>รายได้ครัวเรือน/เดือน</span><input name="income" type="number" inputmode="decimal" value="' + esc(r.income || '') + '"></label><label class="fld"><span>รายจ่าย/เดือน</span><input name="expense" type="number" inputmode="decimal" value="' + esc(r.expense || '') + '"></label></div>' +
       '<label class="fld"><span>เป้าหมายเงินออม (บาท)</span><input name="savingsGoal" type="number" inputmode="decimal" value="' + esc(r.savingsGoal || '') + '"></label>' +
-      '<label class="fld"><span>' + (id ? (r.hasPin ? 'ตั้ง PIN ใหม่ (เว้นว่าง = ไม่เปลี่ยน)' : '🔑 ตั้ง PIN ให้สมาชิก (ยังไม่มี PIN — เข้าแอปไม่ได้)') : 'PIN เริ่มต้น * (อย่างน้อย 4 ตัว)') + '</span><input name="pin" inputmode="numeric" autocomplete="off" placeholder="ตัวเลขที่คนอื่นเดาไม่ได้"><span class="hint">สมาชิกใช้รหัสสมาชิก + PIN เข้าแอป และเปลี่ยน PIN เองได้</span></label>' +
+      '<label class="fld"><span>' + (id ? (r.hasPin ? 'ตั้งรหัสผ่านใหม่ (เว้นว่าง = ไม่เปลี่ยน)' : '🔑 ตั้งรหัสผ่านให้สมาชิก (ยังไม่มีรหัสผ่าน— เข้าแอปไม่ได้)') : 'รหัสผ่านเริ่มต้น * (อย่างน้อย 4 ตัว)') + '</span><input name="pin" autocomplete="off" value="' + (id ? '' : esc(D.defaultPw || '')) + '"><span class="hint">สมาชิกใช้ชื่อ-นามสกุลกับรหัสผ่านนี้เข้าแอป และเปลี่ยนรหัสเองได้</span></label>' +
       '<label class="fld"><span>หมายเหตุ (เห็นเฉพาะเจ้าหน้าที่)</span><input name="note" value="' + esc(r.note || '') + '"></label>' +
       '<label class="switch"><input type="checkbox" name="active"' + (truthy(r.active) ? ' checked' : '') + '> เปิดใช้งาน</label>',
       (id && isAdmin() ? '<button class="btn ghost" id="mDel" style="flex:0 0 auto">🗑</button>' : '<button class="btn ghost" data-close>ยกเลิก</button>') + '<button class="btn" id="mOk">💾 บันทึก</button>');
     $('#mOk').onclick = function () {
       const d = formData(sh, ['memberNo', 'phone', 'name', 'groupId', 'occupation', 'joinDate', 'income', 'expense', 'savingsGoal', 'pin', 'note', 'active']);
       if (!d.memberNo || !d.name) return toast('กรุณากรอกรหัสและชื่อ', 'err');
-      if (!id && (d.pin || '').length < 4) return toast('กรุณาตั้ง PIN อย่างน้อย 4 ตัว', 'err');
+      if (!id && (d.pin || '').length < 4) return toast('กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัว', 'err');
       if (id) d.id = id;
-      saveBtn(this, mutate('saveRecord', 'Members', d), () => toast('บันทึกสมาชิกแล้ว' + (d.pin ? ' — แจ้ง PIN ให้สมาชิก' : ''), 'ok'));
+      saveBtn(this, mutate('saveRecord', 'Members', d), () => toast('บันทึกสมาชิกแล้ว' + (d.pin ? ' — แจ้งรหัสผ่านให้สมาชิก' : ''), 'ok'));
     };
     if (id && isAdmin()) $('#mDel').onclick = () => confirmBox('ลบสมาชิก “' + esc(r.name) + '”? (ลบได้เฉพาะสมาชิกที่ไม่มีรายการเงิน/หนี้)').then(ok => ok && mutate('deleteRecord', 'Members', id).then(() => { toast('ลบแล้ว', 'ok'); go('members', null, true); }));
   }
@@ -917,7 +918,7 @@ var CFG = window.SRA_CFG;
   const SUGGEST = ['เริ่มออมเงินยังไงดี', 'มีหนี้หลายก้อน ควรจ่ายอันไหนก่อน', 'หนี้นอกระบบ ทำอย่างไรดี', 'ควรมีเงินฉุกเฉินเท่าไร', 'ออมเพื่อไปฮัจย์', 'ลดรายจ่ายอย่างไรได้บ้าง'];
   VIEWS.chat = function () {
     const bot = CFG.botName || 'น้องออม';
-    return '<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:34px">🤖</div><div><b style="font-family:var(--font-head)">' + esc(bot) + ' · ผู้ช่วยการเงิน</b><div class="small muted">ถามเรื่องการออม การจัดการหนี้ และบัญชีครัวเรือนได้ตลอด 24 ชม. · ห้ามพิมพ์รหัสผ่าน PIN หรือเลขบัญชี</div></div></div>' +
+    return '<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:34px">🤖</div><div><b style="font-family:var(--font-head)">' + esc(bot) + ' · ผู้ช่วยการเงิน</b><div class="small muted">ถามเรื่องการออม การจัดการหนี้ และบัญชีครัวเรือนได้ตลอด 24 ชม. · ห้ามพิมพ์รหัสผ่าน หรือเลขบัญชี</div></div></div>' +
       '<div class="chat" id="chatBox">' + (HIST.length ? '' : '<div class="bubble b">อัสสลามุอะลัยกุม สวัสดีค่ะ 😊 ' + esc(bot) + ' ยินดีช่วยเรื่องการออมและการแก้หนี้ค่ะ เลือกคำถามด้านล่าง หรือพิมพ์ถามได้เลย</div>') +
       HIST.map(bubble).join('') + '</div>' +
       '<div class="chips" id="chips" style="margin:12px 0">' + SUGGEST.map(s => '<button class="chip">' + esc(s) + '</button>').join('') + '</div>' +
@@ -964,7 +965,7 @@ var CFG = window.SRA_CFG;
       '<div class="tiles"><div class="tile" data-go="clinic" style="cursor:pointer"><div class="l">🩺 หนี้คงเหลือ</div><div class="n">' + money(di.total) + '</div><div class="s">' + (di.active.length ? di.active.length + ' รายการ · ' : '') + 'แตะเพื่อวางแผน</div></div>' +
       '<div class="tile"><div class="l">หนี้ต่อรายได้</div><div style="margin-top:4px">' + dtiPill(di.dti) + '</div></div>' +
       (gs ? '<div class="tile"><div class="l">🧺 เงินออมทั้งกลุ่ม</div><div class="n">' + short(gs.savings) + '</div><div class="s">' + gs.members + ' สมาชิก</div></div><div class="tile"><div class="l">กองทุนกลุ่ม</div><div class="n">' + short(gs.fund) + '</div><div class="s">รายรับ − รายจ่ายของกลุ่ม</div></div>' : '') + '</div>' +
-      svHomeCard() +
+      pwCard() + svHomeCard() +
       '<div class="card" style="display:flex;gap:12px;align-items:center;cursor:pointer" data-go="chat"><div style="font-size:30px">💬</div><div class="grow"><b style="font-family:var(--font-head)">มีคำถามเรื่องเงิน ถาม' + esc(CFG.botName || 'น้องออม') + 'ได้เลย</b><div class="small muted">ออมยังไง · หนี้ก้อนไหนจ่ายก่อน · หนี้นอกระบบ</div></div><span>→</span></div>' +
       '<div class="row between"><h3 style="margin:0 0 8px">รายการล่าสุด</h3>' + (D.savings.length ? '<a href="#" data-go="mysav">ดูทั้งหมด →</a>' : '') + '</div>' +
       (txs.length ? '<div class="list">' + txs.map(t => savRow(t, false)).join('') + '</div>' : '<div class="card empty">ยังไม่มีรายการ — นำเงินไปฝากกับเจ้าหน้าที่กลุ่ม</div>');
@@ -987,15 +988,15 @@ var CFG = window.SRA_CFG;
       '<div class="grid2"><label class="fld"><span>รายได้ต่อเดือน</span><input name="income" type="number" inputmode="decimal" value="' + esc(m.income || '') + '"></label><label class="fld"><span>รายจ่ายต่อเดือน</span><input name="expense" type="number" inputmode="decimal" value="' + esc(m.expense || '') + '"></label></div>' +
       '<div class="grid2"><label class="fld"><span>อาชีพ</span><input name="occupation" value="' + esc(m.occupation || '') + '"></label><label class="fld"><span>เป้าหมายเงินออม</span><input name="savingsGoal" type="number" inputmode="decimal" value="' + esc(m.savingsGoal || '') + '"></label></div>' +
       '<button class="btn" type="submit">💾 บันทึก</button></form>' +
-      '<form class="card" id="pf"><h3>🔒 เปลี่ยน PIN</h3><label class="fld"><span>PIN เดิม</span><input name="o" type="password" inputmode="numeric" autocomplete="current-password"></label><label class="fld"><span>PIN ใหม่ (อย่างน้อย 4 ตัว)</span><input name="n" type="password" inputmode="numeric" autocomplete="new-password"></label>' +
-      '<button class="btn" type="submit">เปลี่ยน PIN</button></form><button class="btn ghost block" id="lo">ออกจากระบบ</button>';
+      '<form class="card" id="pf"><h3>🔒 เปลี่ยนรหัสผ่าน</h3><label class="fld"><span>รหัสผ่านเดิม</span><input name="o" type="password" inputmode="numeric" autocomplete="current-password"></label><label class="fld"><span>รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)</span><input name="n" type="password" inputmode="numeric" autocomplete="new-password"></label>' +
+      '<button class="btn" type="submit">เปลี่ยนรหัสผ่าน</button></form><button class="btn ghost block" id="lo">ออกจากระบบ</button>';
   };
   BIND.me = function () {
     $('#bf').addEventListener('submit', e => { e.preventDefault(); const f = e.target; const b = f.querySelector('button'); b.disabled = true;
       mutate('saveMyProfile', { income: f.income.value, expense: f.expense.value, occupation: f.occupation.value, savingsGoal: f.savingsGoal.value }).then(() => { toast('บันทึกแล้ว', 'ok'); render(); }).catch(() => { b.disabled = false; }); });
     $('#pf').addEventListener('submit', e => { e.preventDefault(); const f = e.target;
-      if ((f.n.value || '').length < 4) return toast('PIN ใหม่ต้องมีอย่างน้อย 4 ตัว', 'err');
-      busy(true); api('changeSecret', f.o.value, f.n.value).then(() => { busy(false); f.reset(); toast('เปลี่ยน PIN แล้ว', 'ok'); }).catch(er => { busy(false); toast(er.message, 'err'); }); });
+      if ((f.n.value || '').length < 4) return toast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัว', 'err');
+      busy(true); api('changeSecret', f.o.value, f.n.value).then(() => { busy(false); f.reset(); D.user.defaultPw = false; toast('เปลี่ยนรหัสผ่านแล้ว', 'ok'); }).catch(er => { busy(false); toast(er.message, 'err'); }); });
     $('#lo').onclick = () => logout();
   };
 
@@ -1233,7 +1234,7 @@ var CFG = window.SRA_CFG;
         '<div class="tbl-wrap" style="margin-top:6px"><table class="tb"><thead><tr><th>กลุ่ม</th><th>สมาชิก</th><th>ยอดรวม</th></tr></thead><tbody>' +
         Object.keys(groups).map(g => '<tr><td>' + esc(g) + '</td><td>' + groups[g].n + '</td><td>' + money(groups[g].amt) + '</td></tr>').join('') + '</tbody></table></div></div>';
     });
-    h += '<label class="fld"><span>PIN เริ่มต้นสำหรับสมาชิกใหม่ (ไม่บังคับ)</span><input id="impPin" inputmode="numeric" autocomplete="off" placeholder="เว้นว่าง = ตั้ง PIN ทีหลังที่หน้าสมาชิก" value="' + esc(IMP.pin || '') + '"><span class="hint">ถ้าใส่ สมาชิกใหม่ทุกคนเข้าแอปด้วย PIN นี้ได้ทันที แล้วให้แต่ละคนเปลี่ยน PIN เอง</span></label>' +
+    h += '<label class="fld"><span>รหัสผ่านเริ่มต้นสำหรับสมาชิกใหม่ (ไม่บังคับ)</span><input id="impPin" inputmode="numeric" autocomplete="off" placeholder="เว้นว่าง = ตั้งรหัสผ่านทีหลังที่หน้าสมาชิก" value="' + esc(IMP.pin == null ? D.defaultPw || '' : IMP.pin) + '"><span class="hint">ถ้าใส่ สมาชิกใหม่ทุกคนเข้าแอปด้วยรหัสผ่านนี้ได้ทันที แล้วให้แต่ละคนเปลี่ยนรหัสผ่านเอง</span></label>' +
       '<div id="impCheck">' + (IMP.check ? impCheckHtml(IMP.check, true) : '') + '</div>' +
       '<div class="row"><button class="btn ghost" id="impDry">🔍 ตรวจสอบกับข้อมูลในระบบ</button><button class="btn" id="impGo"' + (IMP.check ? '' : ' disabled title="กดตรวจสอบก่อน"') + '>⬆ นำเข้าข้อมูล</button></div></div>';
     return h;
@@ -1634,6 +1635,9 @@ var CFG = window.SRA_CFG;
   }
 
   /** การ์ดบนหน้าแรกสมาชิก */
+  function pwCard() {
+    return D.user.defaultPw ? '<div class="card" style="display:flex;gap:12px;align-items:center;cursor:pointer;border-color:var(--accent);background:var(--warn-soft)" data-go="me"><div style="font-size:28px">🔒</div><div class="grow"><b style="font-family:var(--font-head)">ตั้งรหัสผ่านของคุณเอง</b><div class="small muted">ตอนนี้ใช้รหัสเริ่มต้นเหมือนคนอื่น คนที่รู้ชื่อคุณจึงเปิดดูยอดเงินของคุณได้</div></div><span style="color:var(--brand)">›</span></div>' : '';
+  }
   function svHomeCard() {
     const o = SV().open, pre = respOf(D.user.id, 'pre'), post = respOf(D.user.id, 'post');
     const todo = (o.pre && !pre) ? 'pre' : (o.post && !post) ? 'post' : '';

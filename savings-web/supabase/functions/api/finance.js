@@ -1,4 +1,4 @@
-import { ACCOUNTS, DB_URL_, DEBT_KINDS, LEDGER_CATS, PropertiesService, Utilities, accountLabels_, accountOf_, checkHash_, deleteRow_, getRow_, getSettings_, hashPassword_, insertRow_, isTrue_, money_, newId_, normDate_, nowIso_, num_, publicConfig_, readTable_, requireSession_, setSetting_, text_, todayIso_, updateRow_, withLock_ } from './base.js';
+import { ACCOUNTS, CacheService, SESSION_TTL, DB_URL_, DEBT_KINDS, LEDGER_CATS, PropertiesService, Utilities, accountLabels_, accountOf_, checkHash_, deleteRow_, getRow_, getSettings_, hashPassword_, insertRow_, isTrue_, money_, newId_, normDate_, nowIso_, num_, publicConfig_, readTable_, requireSession_, setSetting_, text_, todayIso_, updateRow_, withLock_ } from './base.js';
 import { deleteSurveyResponseCheck_, saveSurveyQuestion_, saveSurveyResponse_, surveyData_ } from './survey.js';
 
 /**
@@ -156,6 +156,7 @@ function getAll(token) {
   out.faq = readTable_('FAQ').sort(byOrder_);
   out.survey = surveyData_(s, memberIds);
   out.dashboard = dashboard_(s.role === 'admin' ? null : (s.role === 'officer' && !s.groupId ? [] : (s.role === 'member' ? [s.groupId] : null)));
+  if (s.role !== 'member') out.defaultPw = PropertiesService.getScriptProperties().getProperty('DEFAULT_MEMBER_PASSWORD') || '';
   if (s.role === 'admin') {
     out.users = readTable_('Users').map(stripUser_);
     var st = getSettings_();
@@ -224,12 +225,12 @@ var SAVE_ = {
       income: amountOrBlank_(r.income), expense: amountOrBlank_(r.expense), savingsGoal: amountOrBlank_(r.savingsGoal), note: text_(r.note, 500),
       active: r.active === undefined || isTrue_(r.active) ? 'TRUE' : 'FALSE', updatedAt: now };
     if (r.pin) {
-      if (!/^\S{4,32}$/.test(String(r.pin))) throw new Error('PIN ต้องมีอย่างน้อย 4 ตัว (ไม่มีช่องว่าง)');
+      if (!/^\S{4,32}$/.test(String(r.pin))) throw new Error('รหัสผ่านต้องมีอย่างน้อย 4 ตัว (ไม่มีช่องว่าง)');
       rec.salt = Utilities.getUuid(); rec.pinHash = hashPassword_(String(r.pin), rec.salt);
     }
     if (old) { rec.id = old.id; updateRow_('Members', rec); }
     else {
-      if (!r.pin) throw new Error('กรุณาตั้ง PIN เริ่มต้นให้สมาชิก');
+      if (!r.pin) throw new Error('กรุณาตั้งรหัสผ่านเริ่มต้นให้สมาชิก');
       rec.id = newId_(); rec.createdAt = now; rec.lastLogin = ''; insertRow_('Members', rec);
     }
   },
@@ -400,15 +401,18 @@ function validatePassword_(pw) {
  *  บัญชีของฉัน / ตั้งค่า
  * ------------------------------------------------------------ */
 
-/** เปลี่ยนรหัสผ่าน (เจ้าหน้าที่) หรือ PIN (สมาชิก) */
+/** เปลี่ยนรหัสผ่าน (เจ้าหน้าที่) ทั้งเจ้าหน้าที่และสมาชิก */
 function changeSecret(token, oldValue, newValue) {
   var s = requireSession_(token);
   if (s.kind === 'member') {
     var m = getRow_('Members', s.id);
-    if (!checkHash_(String(oldValue || ''), m.salt, m.pinHash)) throw new Error('PIN เดิมไม่ถูกต้อง');
-    if (!/^\S{4,32}$/.test(String(newValue || ''))) throw new Error('PIN ใหม่ต้องมีอย่างน้อย 4 ตัว (ไม่มีช่องว่าง)');
+    if (!checkHash_(String(oldValue || ''), m.salt, m.pinHash)) throw new Error('รหัสผ่านเดิมไม่ถูกต้อง');
+    if (!/^\S{4,32}$/.test(String(newValue || ''))) throw new Error('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัว (ไม่มีช่องว่าง)');
+    if (String(newValue) === PropertiesService.getScriptProperties().getProperty('DEFAULT_MEMBER_PASSWORD')) throw new Error('กรุณาตั้งรหัสที่ไม่ใช่รหัสเริ่มต้น');
     var salt = Utilities.getUuid();
     updateRow_('Members', { id: m.id, salt: salt, pinHash: hashPassword_(String(newValue), salt), updatedAt: nowIso_() });
+    s.defaultPw = false;
+    CacheService.getScriptCache().put('s_' + token, JSON.stringify(s), SESSION_TTL);
   } else {
     var u = getRow_('Users', s.id);
     if (!checkHash_(String(oldValue || ''), u.salt, u.passwordHash)) throw new Error('รหัสผ่านเดิมไม่ถูกต้อง');

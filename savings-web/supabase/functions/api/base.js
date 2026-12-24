@@ -138,7 +138,7 @@ function getSettings_() {
 function setSetting_(key, value) { updateRow_('Settings', { key: key, value: value == null ? '' : String(value) }); }
 
 /* ============================================================
- *  AUTH — เจ้าหน้าที่ (ชื่อผู้ใช้/รหัสผ่าน) และสมาชิก (รหัสสมาชิก/PIN)
+ *  AUTH — เจ้าหน้าที่ (ชื่อผู้ใช้/รหัสผ่าน) และสมาชิก (ชื่อหรือรหัสสมาชิก/รหัสผ่าน)
  *  role: admin = ผู้ดูแลทุกกลุ่ม, officer = เจ้าหน้าที่/เหรัญญิกประจำกลุ่ม, member = สมาชิก
  * ============================================================ */
 
@@ -176,19 +176,39 @@ function staffLogin(username, password) {
   return { token: newSession_(sess), user: sess };
 }
 
-/** เข้าสู่ระบบสมาชิก (รหัสสมาชิก + PIN) */
-function memberLogin(memberNo, pin) {
-  memberNo = String(memberNo || '').trim();
+/** ทำชื่อให้เทียบกันได้: ตัดคำนำหน้า ช่องว่าง จุด วรรณยุกต์ ไม้ไต่คู้ และการันต์ (สะกดชื่อมลายูในไทยพิมพ์ต่างกันบ่อย) */
+function looseName_(s) { return String(s || '').toLowerCase().replace(/[\u0e47-\u0e4e\u200b-\u200d\s.]/g, ''); }
+function noTitle_(s) { return String(s || '').trim().replace(/^(นางสาว|น\s*\.\s*ส\s*\.?|นส\s*\.|นส\s|นาย|นาง)\s*/, ''); }
+
+/** หาสมาชิกจากรหัสสมาชิก ชื่อ-นามสกุล หรือชื่อต้นอย่างเดียว (อาจได้หลายคนถ้าชื่อต้นซ้ำ) */
+function findMembers_(input) {
+  var all = readTable_('Members'), q = String(input).trim().toLowerCase();
+  var byNo = all.filter(function (x) { return String(x.memberNo).trim().toLowerCase() === q; });
+  if (byNo.length) return byNo;
+  var keys = [looseName_(input), looseName_(noTitle_(input))];
+  if (keys[1].length < 2) return [];
+  var full = all.filter(function (x) { return keys.indexOf(looseName_(noTitle_(x.name))) !== -1; });
+  if (full.length) return full;
+  return all.filter(function (x) { return keys.indexOf(looseName_(noTitle_(x.name).split(/\s+/)[0])) !== -1; });
+}
+
+/** เข้าสู่ระบบสมาชิก (ชื่อ หรือรหัสสมาชิก + รหัสผ่าน) */
+function memberLogin(who, pin) {
+  who = String(who || '').trim().substr(0, 150);
   pin = String(pin || '');
-  if (!memberNo || !pin) throw new Error('กรุณากรอกรหัสสมาชิกและ PIN');
-  var key = 'm_' + memberNo.toLowerCase().replace(/[^a-z0-9ก-๙_-]/g, '');
+  if (!who || !pin) throw new Error('กรุณากรอกชื่อ-นามสกุลและรหัสผ่าน');
+  var found = findMembers_(who);
+  // นับครั้งที่กรอกผิดต่อคน ไม่ว่าจะพิมพ์ชื่อแบบใด
+  var key = found.length === 1 ? 'm_' + found[0].id : 'n_' + looseName_(noTitle_(who)).replace(/[^a-z0-9ก-๙_-]/g, '').substr(0, 60);
   checkLockout_(key);
-  var m = readTable_('Members').filter(function (x) { return String(x.memberNo).trim().toLowerCase() === memberNo.toLowerCase(); })[0];
-  if (!m || !m.pinHash || !checkHash_(pin, m.salt, m.pinHash)) { recordFail_(key); throw new Error('รหัสสมาชิกหรือ PIN ไม่ถูกต้อง'); }
+  var ok = found.filter(function (x) { return x.pinHash && checkHash_(pin, x.salt, x.pinHash); });
+  if (!ok.length) { recordFail_(key); throw new Error('ชื่อหรือรหัสผ่านไม่ถูกต้อง' + (/[ก-๙]/.test(who) ? '' : ' (เจ้าหน้าที่ให้เลือกแท็บ “เจ้าหน้าที่” ก่อน)')); }
+  if (found.length > 1) throw new Error('มีสมาชิกชื่อนี้หลายคน กรุณาพิมพ์นามสกุลด้วย');
+  var m = ok[0];
   if (!isTrue_(m.active)) throw new Error('บัญชีนี้ถูกระงับ กรุณาติดต่อเจ้าหน้าที่กลุ่ม');
   CacheService.getScriptCache().remove('fail_' + key);
   updateRow_('Members', { id: m.id, lastLogin: nowIso_() });
-  var sess = { kind: 'member', id: m.id, role: 'member', groupId: m.groupId, name: m.name, memberNo: m.memberNo };
+  var sess = { kind: 'member', id: m.id, role: 'member', groupId: m.groupId, name: m.name, memberNo: m.memberNo, defaultPw: !!SECRETS.DEFAULT_MEMBER_PASSWORD && pin === SECRETS.DEFAULT_MEMBER_PASSWORD };
   return { token: newSession_(sess), user: sess };
 }
 

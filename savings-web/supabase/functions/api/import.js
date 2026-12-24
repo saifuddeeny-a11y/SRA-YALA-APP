@@ -35,7 +35,7 @@ function importData(token, p) {
   var s = requireSession_(token, ['admin', 'officer']);
   p = p || {};
   if (!Array.isArray(p.tables) || !p.tables.length) throw new Error('ไม่พบตารางข้อมูลที่จะนำเข้า');
-  if (p.defaultPin && !/^\S{4,32}$/.test(String(p.defaultPin))) throw new Error('PIN เริ่มต้นต้องมีอย่างน้อย 4 ตัว (ไม่มีช่องว่าง)');
+  if (p.defaultPin && !/^\S{4,32}$/.test(String(p.defaultPin))) throw new Error('รหัสผ่านเริ่มต้นต้องมีอย่างน้อย 4 ตัว (ไม่มีช่องว่าง)');
   var res = withLock_(function () { return applyImport_(s, p, !!p.dryRun); });
   if (!p.dryRun) return { summary: res, data: getAll(token) };
   return { summary: res };

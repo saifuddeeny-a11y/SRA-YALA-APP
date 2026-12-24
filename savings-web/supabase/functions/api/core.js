@@ -43,21 +43,26 @@ function adminSetup(code, username, name, password) {
   return staffLogin(username, password);
 }
 
-/** ออก PIN 6 หลักแบบสุ่ม — p = { groupId | memberId, all } คืน PIN ให้เห็นครั้งเดียว (ในฐานข้อมูลเก็บเฉพาะค่าแฮช) */
+/**
+ * ตั้งรหัสผ่านให้สมาชิก — p = { groupId | memberId, all, random }
+ * random = สุ่มตัวเลข 6 หลักคนละรหัส ไม่เช่นนั้นใช้รหัสเริ่มต้นของโครงการ (app_secrets: DEFAULT_MEMBER_PASSWORD)
+ */
 function issuePins(token, p) {
   var s = requireSession_(token, ['admin', 'officer']);
   p = p || {};
-  var groupId = s.role === 'officer' ? s.groupId : String(p.groupId || '');
+  var groupId = s.role === 'officer' ? s.groupId : String(p.groupId || ''), def = SECRETS.DEFAULT_MEMBER_PASSWORD || '';
+  if (!p.random && !def) throw new Error('ยังไม่ได้กำหนดรหัสเริ่มต้น กรุณาใช้แบบสุ่ม');
   var list = readTable_('Members').filter(function (m) {
     if (p.memberId) return m.id === String(p.memberId) && canGroup_(s, m.groupId);
     return m.groupId === groupId && isTrue_(m.active) && (p.all === true || !m.pinHash);
   });
-  if (!list.length) throw new Error(p.memberId ? 'ไม่พบสมาชิก' : 'สมาชิกในกลุ่มนี้มี PIN ครบแล้ว');
-  if (list.length > 100) throw new Error('ออก PIN ได้ครั้งละไม่เกิน 100 คน');
-  var now = nowIso_();
+  if (!list.length) throw new Error(p.memberId ? 'ไม่พบสมาชิก' : 'สมาชิกในกลุ่มนี้มีรหัสผ่านครบแล้ว');
+  if (list.length > 100) throw new Error('ตั้งรหัสผ่านได้ครั้งละไม่เกิน 100 คน');
+  var now = nowIso_(), salt = Utilities.getUuid(), hash = p.random ? '' : hashPassword_(def, salt);
   var cards = list.map(function (m) {
-    var pin = ('00000' + randomInt(0, 1000000)).slice(-6), salt = Utilities.getUuid();
-    updateRow_('Members', { id: m.id, salt: salt, pinHash: hashPassword_(pin, salt), updatedAt: now });
+    var pin = def;
+    if (p.random) { pin = ('00000' + randomInt(0, 1000000)).slice(-6); salt = Utilities.getUuid(); hash = hashPassword_(pin, salt); }
+    updateRow_('Members', { id: m.id, salt: salt, pinHash: hash, updatedAt: now });
     return { memberNo: m.memberNo, name: m.name, pin: pin };
   }).sort(function (a, b) { return a.memberNo < b.memberNo ? -1 : 1; });
   return { cards: cards, data: getAll(token) };
