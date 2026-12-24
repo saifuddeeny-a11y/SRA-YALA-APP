@@ -390,7 +390,7 @@ var CFG = window.SRA_CFG;
     root.innerHTML = '<div class="login"><form class="card" id="stf" novalidate><div class="logo">🛡️</div><h2 style="margin-bottom:2px">ตั้งผู้ดูแลระบบ</h2><p class="muted small" style="margin:0 0 16px">กำหนดชื่อผู้ใช้และรหัสผ่านของคุณเอง ลิงก์นี้ใช้ได้ครั้งเดียว</p><div id="stm" hidden role="alert"></div>' +
       '<label class="fld" id="stc"' + (code ? ' hidden' : '') + '><span>รหัสตั้งค่า (อยู่ท้ายลิงก์ที่ได้รับ)</span><input name="c" autocomplete="off" value="' + esc(code) + '"></label><label class="fld"><span>ชื่อ-นามสกุลของคุณ</span><input name="n" autocomplete="name"></label>' +
       '<label class="fld"><span>ชื่อผู้ใช้ที่จะใช้เข้าระบบ (a-z 0-9)</span><input name="u" autocomplete="username" autocapitalize="off" value="admin"></label>' +
-      '<label class="fld"><span>ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</span><input name="p" type="password" autocomplete="new-password"></label><label class="fld"><span>พิมพ์รหัสผ่านเดิมอีกครั้ง</span><input name="p2" type="password" autocomplete="new-password"></label>' +
+      '<label class="fld"><span>ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</span><input name="p" type="password" autocomplete="new-password"></label><label class="fld"><span>พิมพ์รหัสผ่านใหม่อีกครั้ง</span><input name="p2" type="password" autocomplete="new-password"></label>' +
       '<button class="btn block" type="submit">บันทึกและเข้าสู่ระบบ</button></form></div>';
     const f = $('#stf'), m = $('#stm'), b = f.querySelector('button');
     const err = t => { m.hidden = false; m.className = 'msg err'; m.textContent = t; };
