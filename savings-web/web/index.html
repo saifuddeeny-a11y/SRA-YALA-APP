@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SRA Savings — ออมทรัพย์กลุ่มอาชีพ และคลินิกแก้หนี้</title>
+<meta name="description" content="สมาชิกกลุ่มอาชีพดูเงินออมของตัวเองได้จากมือถือ เจ้าหน้าที่บันทึกฝาก-ถอน รายรับ-รายจ่ายกลุ่ม และดูแลหนี้ในคลินิกแก้หนี้">
+<meta name="theme-color" content="#0f5e4b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<style>
+  :root { --brand: #0f5e4b; --ink: #1d2a25; --deep: #0a3f33; --mint: #e3efe9; --paper: #fbfdfb; --rule: #bcd3c8; --gold: #f3cf74; --muted: #55665e;
+    --head: 'Prompt', 'Sarabun', sans-serif; --body: 'Sarabun', 'Noto Sans Thai', Tahoma, sans-serif; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.7 var(--body); }
+  a { color: var(--brand); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  .in { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 11px 26px; border-radius: 999px; border: 0; font: 600 17px/1.3 var(--head); cursor: pointer; text-decoration: none; background: var(--gold); color: #231803; }
+  .btn.line { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+
+  .top { background: var(--deep); color: #fff; }
+  .top .in { display: flex; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+  .top img { width: 42px; height: 42px; border-radius: 11px; }
+  .top b { font-family: var(--head); font-size: 19px; }
+  .top nav { margin-left: auto; display: flex; gap: 24px; align-items: center; }
+  .top nav a { color: #fff; text-decoration: none; font-family: var(--head); font-size: 16px; padding: 8px 0; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+  .hero { background: var(--deep); color: #fff; padding: 44px 0 0; overflow: hidden; }
+  .hero .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; align-items: center; }
+  .hero h1 { font-size: clamp(33px, 5vw, 52px); line-height: 1.28; }
+  .hero p.lead { margin-top: 18px; font-size: 19px; max-width: 32em; color: #dcebe4; }
+  .hero .go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .hero .left { padding-bottom: 56px; }
+  #iosTip { margin-top: 14px; font-size: 16px; color: #dcebe4; }
+
+  /* สมุดเงินออม */
+  .book { background: var(--paper); color: var(--ink); border-radius: 10px 10px 0 0; box-shadow: 0 -2px 0 #d9e6df, 0 24px 60px rgba(0,0,0,.35); position: relative; padding: 22px 24px 30px 44px; align-self: end; }
+  .book::before { content: ''; position: absolute; left: 26px; top: 0; bottom: 0; border-left: 1.5px solid #d98f7e; }
+  .book header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid var(--brand); }
+  .book header b { font: 600 20px/1.4 var(--head); color: var(--brand); }
+  .book header span { font-size: 15px; color: var(--muted); }
+  .row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); min-height: 57px; }
+  .row .nm { font-family: var(--head); font-weight: 500; line-height: 1.4; }
+  .row .n { font: 600 21px/1 var(--head); color: var(--brand); font-variant-numeric: tabular-nums; }
+  .row .n small { font: 400 15px/1 var(--body); color: var(--muted); }
+  .row .ic { font-size: 23px; }
+  .row.sum { border-bottom: 0; padding-bottom: 0; }
+
+  section { padding: 76px 0; }
+  h2 { font-size: clamp(26px, 3.6vw, 36px); max-width: 24em; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 34px; }
+  .two h3 { font-size: 21px; color: var(--brand); padding-bottom: 10px; border-bottom: 2px solid var(--brand); }
+  .two ul { list-style: none; padding: 0; }
+  .two li { padding: 13px 0; border-bottom: 1px solid var(--rule); }
+
+  .start { background: var(--mint); }
+  .start ol { list-style: none; padding: 0; margin-top: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; counter-reset: s; }
+  .start li { counter-increment: s; }
+  .start li::before { content: counter(s); font: 700 40px/1 var(--head); color: var(--brand); display: block; margin-bottom: 12px; }
+  .start li b { font: 600 19px/1.4 var(--head); display: block; margin-bottom: 4px; }
+  .phone { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+  .phone b { font-family: var(--head); font-weight: 600; }
+
+  .clinic .in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; }
+  .clinic p { margin-top: 16px; max-width: 34em; }
+  .tel { list-style: none; padding: 0; }
+  .tel li { display: grid; grid-template-columns: 92px 1fr; gap: 16px; align-items: center; border-bottom: 1px solid var(--rule); padding: 13px 0; }
+  .tel a { font: 700 27px/1.2 var(--head); text-decoration: none; font-variant-numeric: tabular-nums; }
+
+  footer { background: var(--deep); color: #dcebe4; padding: 34px 0; font-size: 16px; }
+  footer .in { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }
+  footer a { color: #fff; } footer span { margin-right: auto; }
+
+  @media (max-width: 860px) {
+    .hero { padding-top: 26px; } .hero .in, .two, .clinic .in, .phone { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .hero .left { padding-bottom: 6px; } .start ol { grid-template-columns: 1fr; gap: 24px; }
+    .start li { display: grid; grid-template-columns: 46px 1fr; } .start li::before { grid-row: 1 / 3; }
+    section { padding: 54px 0; } .top nav { gap: 16px; } .top nav .opt { display: none; } .book { padding-right: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><img src="/icons/icon-96.png" alt=""><b>SRA Savings</b>
+  <nav><a class="opt" href="#start">เริ่มใช้งาน</a><a class="opt" href="#clinic">คลินิกแก้หนี้</a><a href="/manual/">คู่มือ</a><a href="/app/">เข้าสู่ระบบ</a></nav></div></header>
+
+<div class="hero"><div class="in">
+  <div class="left">
+    <h1>ออมกับกลุ่มอาชีพ แล้วเปิดดูยอดของตัวเองได้ทุกวัน</h1>
+    <p class="lead">ฝากเงินกับเจ้าหน้าที่กลุ่มเหมือนเดิม เมื่อเจ้าหน้าที่บันทึก ยอดจะขึ้นในมือถือของคุณ ทั้งเงินออมรายเดือนและบัญชีอัลฮัจย์-อุมเราะห์</p>
+    <div class="go"><a class="btn" href="/app/">เข้าสู่ระบบ</a><button class="btn line" id="ins" type="button">ติดตั้งแอปบนมือถือ</button></div>
+    <p id="iosTip" role="status"></p>
+  </div>
+  <div class="book" aria-label="กลุ่มอาชีพในระบบ">
+    <header><b>สมุดรายชื่อกลุ่ม</b><span>จำนวนสมาชิก</span></header>
+    <div id="rows">
+      <div class="row"><span class="ic" aria-hidden="true">🍌</span><span class="nm">กลุ่มเชือกกล้วย</span><span class="n"></span></div>
+      <div class="row"><span class="ic" aria-hidden="true">🌽</span><span class="nm">กลุ่มน้ำนมข้าวโพด ตาเนาะปูเต๊ะ</span><span class="n"></span></div>
+      <div class="row"><span class="ic" aria-hidden="true">🧵</span><span class="nm">กลุ่มอาชีพกายูบอเกาะ งานผ้า</span><span class="n"></span></div>
+      <div class="row"><span class="ic" aria-hidden="true">💰</span><span class="nm">กลุ่มออมทรัพย์</span><span class="n"></span></div>
+      <div class="row"><span class="ic" aria-hidden="true">🌾</span><span class="nm">กลุ่มวังพญา</span><span class="n"></span></div>
+    </div>
+  </div>
+</div></div>
+
+<section><div class="in">
+  <h2>ในแอปเดียว สมาชิกเห็นของตัวเอง เจ้าหน้าที่ดูแลทั้งกลุ่ม</h2>
+  <div class="two">
+    <div><h3>สมาชิก</h3><ul>
+      <li>ดูเงินออมคงเหลือ รายการฝาก-ถอน และเป้าหมายที่ตั้งไว้</li>
+      <li>จดหนี้ทุกก้อน ดูยอดคงเหลือและหนี้เทียบรายได้</li>
+      <li>ถามเรื่องการเงินกับผู้ช่วย “น้องออม”</li>
+      <li>ตอบแบบสอบถามก่อน-หลังเข้าร่วมโครงการ</li></ul></div>
+    <div><h3>เจ้าหน้าที่และผู้ดูแล</h3><ul>
+      <li>บันทึกฝาก-ถอนของสมาชิก และรายรับ-รายจ่ายของกลุ่ม</li>
+      <li>ดูภาพรวมทุกกลุ่มเป็นกราฟและตาราง ส่งออกเป็น CSV</li>
+      <li>เพิ่มสมาชิก ออก PIN พิมพ์บัตรแจก และนำเข้าจาก Excel</li>
+      <li>เปิดแฟ้มคลินิกแก้หนี้และบันทึกคำปรึกษา</li></ul></div>
+  </div></div></section>
+
+<section class="start" id="start"><div class="in">
+  <h2>เริ่มใช้งาน</h2>
+  <ol>
+    <li><b>รับรหัสจากเจ้าหน้าที่กลุ่ม</b><span>บัตรของคุณมีรหัสสมาชิก เช่น M001 และ PIN 6 หลัก</span></li>
+    <li><b>เข้าสู่ระบบ</b><span>เลือก “สมาชิก” แล้วกรอกรหัสสมาชิกกับ PIN</span></li>
+    <li><b>เปลี่ยน PIN เป็นของตัวเอง</b><span>ไปที่เมนู “ฉัน” แล้วตั้ง PIN ใหม่ที่คนอื่นเดาไม่ได้</span></li>
+  </ol>
+  <div class="phone">
+    <p><b>Android</b><br>เปิดด้วย Chrome กดปุ่ม “ติดตั้งแอปบนมือถือ” ด้านบน หรือเมนู ⋮ แล้วเลือก “ติดตั้งแอป”</p>
+    <p><b>iPhone</b><br>เปิดด้วย Safari กดปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”</p>
+  </div></div></section>
+
+<section class="clinic" id="clinic"><div class="in">
+  <div><h2>มีหนี้หลายก้อน<br>เริ่มจากจดให้ครบก่อน</h2>
+    <p>คลินิกแก้หนี้ในแอปรวมหนี้ทุกก้อนไว้ที่เดียว แล้วเจ้าหน้าที่กลุ่มช่วยวางแผนชำระไปด้วยกัน ข้อมูลของคุณเห็นได้เฉพาะคุณ เจ้าหน้าที่กลุ่มของคุณ และผู้ดูแลระบบ</p>
+    <p>ถ้าต้องการคุยกับหน่วยงานโดยตรง โทรตามเบอร์เหล่านี้ได้</p></div>
+  <ul class="tel">
+    <li><a href="tel:1443">1443</a><span>คลินิกแก้หนี้ (บสส.)</span></li>
+    <li><a href="tel:1213">1213</a><span>ศูนย์คุ้มครองผู้ใช้บริการทางการเงิน ธนาคารแห่งประเทศไทย</span></li>
+    <li><a href="tel:1567">1567</a><span>ศูนย์ดำรงธรรม</span></li>
+    <li><a href="tel:1323">1323</a><span>สายด่วนสุขภาพจิต</span></li>
+  </ul></div></section>
+
+<footer><div class="in"><span id="org">โครงการส่งเสริมการออมกลุ่มอาชีพ</span><a href="/manual/">คู่มือการใช้งาน</a><a href="/app/">เข้าสู่ระบบ</a></div></footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); };
+  // จำนวนสมาชิกจริงจากระบบ (ไม่มีรายชื่อหรือยอดเงินในหน้านี้)
+  fetch(window.SRA_API, { method: 'POST', body: JSON.stringify({ fn: 'publicInfo', args: [] }) }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.ok || !j.result.groups.length) return;
+    var box = $('rows'), total = 0; box.textContent = '';
+    var add = function (cls, icon, name, n) {
+      var d = document.createElement('div'); d.className = 'row' + cls;
+      [['ic', icon], ['nm', name], ['n', n]].forEach(function (x) { var s = document.createElement('span'); s.className = x[0]; s.textContent = x[1]; if (x[0] === 'ic') s.setAttribute('aria-hidden', 'true'); d.appendChild(s); });
+      var u = document.createElement('small'); u.textContent = ' คน'; d.lastChild.appendChild(u); box.appendChild(d);
+    };
+    j.result.groups.forEach(function (g) { total += g.members; add('', g.icon || '', g.name, g.members); });
+    add(' sum', '', 'รวมทุกกลุ่ม', total);
+    if (j.result.config.org) $('org').textContent = j.result.config.org + (j.result.config.phone ? ' โทร ' + j.result.config.phone : '');
+  }).catch(function () { });
+
+  var ask = null, tip = $('iosTip');
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; });
+  $('ins').onclick = function () {
+    if (ask) { ask.prompt(); ask = null; return; }
+    tip.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent) ? 'บน iPhone กดปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”' : 'เปิดเมนูของเบราว์เซอร์ แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มไปยังหน้าจอหลัก”';
+  };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () { });
+})();
+</script>
+</body>
+</html>
