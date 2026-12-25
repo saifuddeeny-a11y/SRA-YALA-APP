@@ -461,7 +461,8 @@ var CFG = window.SRA_CFG;
     api('getAll').then(d => {
       D = d; CFG = Object.assign(CFG, d.config || {});
       try { HIST = JSON.parse(sessionStorage.getItem('ss_chat') || '[]'); } catch (e) { HIST = []; }
-      shell(); go(isStaff() ? 'dash' : 'home');
+      let back = ''; try { back = sessionStorage.getItem('ss_back') || ''; sessionStorage.removeItem('ss_back'); } catch (e) { }
+      shell(); go(isStaff() ? 'dash' : 'home'); if (back && VIEWS[back]) go(back);
     }).catch(e => { if (TOKEN) showLogin(e.message); });
   }
 
@@ -469,7 +470,7 @@ var CFG = window.SRA_CFG;
   const NAV_STAFF = [['dash', '📊', 'ภาพรวม'], ['entry', '✍️', 'บันทึก'], ['members', '👥', 'สมาชิก'], ['clinic', '🩺', 'คลินิกหนี้'], ['more', '☰', 'เพิ่มเติม']];
   const NAV_MEMBER = [['home', '🏠', 'หน้าแรก'], ['mysav', '💰', 'เงินออม'], ['clinic', '🩺', 'คลินิกหนี้'], ['chat', '💬', 'ผู้ช่วย'], ['me', '👤', 'ฉัน']];
   const TITLES = { dash: 'ภาพรวมกลุ่มอาชีพ', entry: 'บันทึกรายการ', pins: 'รหัสผ่านสมาชิก', members: 'สมาชิก', member: 'ข้อมูลสมาชิก', clinic: 'คลินิกแก้หนี้', cmember: 'คลินิกแก้หนี้', more: 'เพิ่มเติม', groups: 'กลุ่มอาชีพ',
-    settings: 'ตั้งค่า', users: 'ผู้ใช้งาน', faq: 'คลังคำตอบแชตบอต', chatlog: 'คำถามที่ถามแชตบอต', chat: 'ผู้ช่วยการเงิน', home: 'หน้าแรก', mysav: 'เงินออมของฉัน', me: 'ข้อมูลของฉัน', ledger: 'รายรับ-รายจ่ายกลุ่ม', import: 'นำเข้า / อัปเดตข้อมูล', survey: 'แบบสอบถามก่อน-หลัง', sform: 'ตอบแบบสอบถาม', sdash: 'แบบสอบถามก่อน-หลัง', satdash: 'ความพึงพอใจต่อระบบ', squestions: 'ข้อคำถามแบบสอบถาม' };
+    settings: 'ตั้งค่า', users: 'ผู้ใช้งาน', faq: 'คลังคำตอบแชตบอต', chatlog: 'คำถามที่ถามแชตบอต', chat: 'ผู้ช่วยการเงิน', home: 'หน้าแรก', mysav: 'เงินออมของฉัน', me: 'ข้อมูลของฉัน', ledger: 'รายรับ-รายจ่ายกลุ่ม', import: 'นำเข้า / อัปเดตข้อมูล', survey: 'แบบสอบถามและแบบประเมิน', sform: 'ตอบแบบสอบถาม', sdash: 'แบบสอบถามก่อน-หลัง', satdash: 'ความพึงพอใจต่อระบบ', squestions: 'ข้อคำถามแบบสอบถาม' };
   const PARENT = { pins: 'members', member: 'members', cmember: 'clinic', groups: 'more', settings: 'more', users: 'more', faq: 'more', chatlog: 'more', ledger: 'more', import: 'more', sdash: 'more', satdash: 'more', squestions: 'sdash' };
   function shell() {
     const nav = isStaff() ? NAV_STAFF : NAV_MEMBER;
@@ -1797,6 +1798,19 @@ var CFG = window.SRA_CFG;
 
   /* ================= start ================= */
   if (setupCode() !== null) showSetup(setupCode()); else if (TOKEN) boot(); else showLogin('');
+
+  /* ================= อัปเดตเป็นเวอร์ชันล่าสุดเอง =================
+   * แอปบนหน้าจอโฮมค้างหน้าเดิมไว้ในเครื่องได้นาน จึงเช็กเมื่อเปิดกลับมาและทุก 5 นาที
+   * ถ้ากำลังกรอกฟอร์มหรือพิมพ์อยู่ จะไม่โหลดใหม่จนกว่าจะออกจากหน้านั้น */
+  (function () {
+    let mine = '', last = Date.now(), wait = false;
+    const ver = () => fetch('/app/', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok ? r.headers.get('etag') || '' : '').catch(() => '');
+    ver().then(v => { mine = v; });
+    const typing = () => VIEW === 'sform' || $('#sheet').classList.contains('on') || $$('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea').some(x => x.offsetParent && x.value !== x.defaultValue);
+    const load = () => { if (typing()) { wait = true; return; } try { if (D && ['survey', 'satdash', 'sdash', 'mysav', 'clinic', 'members', 'more', 'me', 'chat'].indexOf(VIEW) !== -1) sessionStorage.setItem('ss_back', VIEW); } catch (e) { } location.reload(); };
+    const check = () => { if (wait) return load(); if (document.hidden || Date.now() - last < 60000) return; last = Date.now(); ver().then(v => { if (!mine) mine = v; else if (v && v !== mine) load(); }); };
+    document.addEventListener('visibilitychange', check); window.addEventListener('pageshow', check); setInterval(check, 300000);
+  })();
 
   /* ================= ติดตั้งแอป ================= */
   (function () {
