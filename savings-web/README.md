@@ -19,6 +19,9 @@ import 'https://raw.githubusercontent.com/saifuddeeny-a11y/SRA-YALA-APP/<SHA>/sa
 
 (`verify_jwt = false` เพราะ API มีระบบเข้าสู่ระบบของตัวเอง)
 
+## แอป Android (APK)
+ซอร์สอยู่ที่ `android/` เป็นตัวเปิดเว็บแอปแบบเต็มจอ แก้เว็บแล้วแอปได้ของใหม่เอง สร้างไฟล์ด้วย `android/build.sh` กุญแจลงนามอยู่นอก repo
+
 ## การเข้าระบบของสมาชิก
 ใช้รหัสสมาชิก (อักษรประจำกลุ่ม + ลำดับ เช่น A001, B001) หรือชื่อ-นามสกุล กับรหัสผ่าน รหัสเริ่มต้นของโครงการอยู่ในตาราง `app_secrets` คีย์ `DEFAULT_MEMBER_PASSWORD` **ห้ามเขียนลง repo**
 

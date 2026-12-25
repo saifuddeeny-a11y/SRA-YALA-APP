@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">SRA Savings</string>
+  <string name="offline_title">เชื่อมต่ออินเทอร์เน็ตไม่ได้</string>
+  <string name="offline_text">ตรวจ Wi-Fi หรือเน็ตมือถือ แล้วลองใหม่</string>
+  <string name="retry">ลองใหม่</string>
+</resources>
