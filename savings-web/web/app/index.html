@@ -1639,9 +1639,10 @@ var CFG = window.SRA_CFG;
   }
   const oneBars = rows => '<div class="dbars">' + rows.map(r => '<div class="db" data-tip="' + esc(r[0] + '\nค่าเฉลี่ย ' + f2(r[1]) + ' (' + likertLevel(r[1]) + ')') + '"><div class="lb">' + esc(r[0]) + '</div><div class="tr"><i style="width:' + ((r[1] || 0) / 5 * 82) + '%;background:var(--brand)"></i><span>' + f2(r[1]) + ' ' + likertLevel(r[1]) + '</span></div></div>').join('') + '</div>';
   VIEWS.satdash = function () {
+    if (!isAdmin() && D.user.groupId) saG = D.user.groupId; // เจ้าหน้าที่กลุ่มเห็นเฉพาะกลุ่มตัวเอง รายงานจึงต้องระบุชื่อกลุ่มนั้น
     const M = satModel(saG), o = M.overall, has = M.n > 0 && o.n > 0;
     let h = '<div class="seg" style="margin-bottom:12px"><button type="button" data-sat="dash" class="' + (saTab === 'dash' ? 'on' : '') + '">📊 แดชบอร์ด</button><button type="button" data-sat="people" class="' + (saTab === 'people' ? 'on' : '') + '">👥 ผู้ตอบ</button>' + (isAdmin() ? '<button type="button" data-go="squestions">❓ ข้อคำถาม</button>' : '') + '</div>' +
-      '<div class="filters"><select id="sag" aria-label="กลุ่มอาชีพ">' + opt(D.groups.filter(g => D.members.some(m => m.groupId === g.id)).map(g => [g.id, (g.icon ? g.icon + ' ' : '') + g.name]), saG, 'ทุกกลุ่มอาชีพ') + '</select>' +
+      '<div class="filters"><select id="sag" aria-label="กลุ่มอาชีพ">' + opt(D.groups.filter(g => D.members.some(m => m.groupId === g.id)).map(g => [g.id, (g.icon ? g.icon + ' ' : '') + g.name]), saG, isAdmin() ? 'ทุกกลุ่มอาชีพ' : '') + '</select>' +
       '<button class="btn sm" id="saRep"' + (has ? '' : ' disabled') + '>📄 สร้างไฟล์รายงาน</button><button class="btn sm ghost" id="saForm">🖨 แบบประเมินกระดาษ</button></div>' +
       '<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">' +
       '<div class="tile"><div class="l">ผู้ประเมิน</div><div class="n">' + M.n + '<small>/ ' + M.N + ' คน</small></div><div class="s">' + (M.N ? Math.round(M.n / M.N * 100) : 0) + '% · ' + (SV().open.sat ? 'เปิดรับอยู่' : '🔒 ปิดรับ') + '</div></div>' +
