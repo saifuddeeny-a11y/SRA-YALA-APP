@@ -2,7 +2,7 @@ import { createHash, randomInt } from 'node:crypto';
 import { APP_NAME, PropertiesService, SECRETS, Utilities, checkLockout_, hashPassword_, insertRow_, isTrue_, logout, memberLogin, newId_, nowIso_, publicConfig_, readTable_, recordFail_, requireSession_, setSetting_, staffLogin, text_, updateRow_ } from './base.js';
 import { byOrder_, canGroup_, changeSecret, deleteRecord, getAll, saveMyProfile, saveRecord, saveSettings, validatePassword_ } from './finance.js';
 import { chatFinish_, chatPrepare_, chatTestPrepare_, seedFaq_ } from './chat.js';
-import { seedSurvey_, surveyReorder, surveySettings } from './survey.js';
+import { seedSat_, seedSurvey_, surveyReorder, surveySettings } from './survey.js';
 import { importData, importSheetId_ } from './import.js';
 
 /* ============================================================
@@ -22,7 +22,7 @@ function seedDefaults() {
   if (!readTable_('Settings').length) {
     [['appName', APP_NAME], ['org', 'โครงการส่งเสริมการออมกลุ่มอาชีพ'], ['botName', 'น้องออม'], ['aiEnabled', 'TRUE'], ['chatDailyLimit', '30']].forEach(function (kv) { setSetting_(kv[0], kv[1]); });
   }
-  seedFaq_(); seedSurvey_();
+  seedFaq_(); seedSurvey_(); seedSat_();
   return true;
 }
 

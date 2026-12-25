@@ -1,6 +1,6 @@
 import { appendRows_, getRow_, getSettings_, insertRow_, isTrue_, newId_, normDate_, nowIso_, num_, readTable_, requireSession_, setSetting_, text_, todayIso_, updateRow_, withLock_ } from './base.js';
 import { byOrder_, getAll, memberFor_, stamp_ } from './finance.js';
-import { surveySeed } from './seeds.js';
+import { SAT_SECTIONS, surveySeed } from './seeds.js';
 
 /**
  * ============================================================
@@ -9,14 +9,14 @@ import { surveySeed } from './seeds.js';
  *  SurveyQuestions : คลังข้อคำถาม (ผู้ดูแลเพิ่ม/แก้/ลบ/เรียงลำดับได้ในแอป)
  *     type    = likert (5 ระดับ) | choice (เลือก 1) | multi (เลือกหลายข้อ) | number | text | textarea
  *     options = ตัวเลือก บรรทัดละ 1 ตัวเลือก — likert เรียงจากระดับสูงสุด (5) ไปต่ำสุด (1)
- *     stages  = both (ถามทั้งก่อนและหลัง) | pre (เฉพาะก่อน) | post (เฉพาะหลัง)
- *  SurveyResponses : คำตอบ 1 แถวต่อสมาชิก 1 ครั้ง (stage = pre | post) — answers เก็บเป็น JSON { questionId: ค่า }
+ *     stages  = both (ถามทั้งก่อนและหลัง) | pre (เฉพาะก่อน) | post (เฉพาะหลัง) | sat (แบบประเมินความพึงพอใจต่อระบบ แยกจากก่อน-หลัง)
+ *  SurveyResponses : คำตอบ 1 แถวต่อสมาชิก 1 ครั้ง (stage = pre | post | sat) — answers เก็บเป็น JSON { questionId: ค่า }
  *     likert เก็บเป็นคะแนน 1–5 · จับคู่ก่อน-หลังด้วย memberId (สมาชิกคนเดียวกัน)
  * ============================================================
  */
 
 var SURVEY_TYPES = ['likert', 'choice', 'multi', 'number', 'text', 'textarea'];
-var SURVEY_STAGES = ['both', 'pre', 'post'];
+var SURVEY_STAGES = ['both', 'pre', 'post', 'sat'];
 var LIKERT_PRESETS = {
   freq: ['สม่ำเสมอ / ทุกครั้ง', 'บ่อยครั้ง', 'บางครั้ง', 'นาน ๆ ครั้ง', 'ไม่เคย'],
   know: ['มากที่สุด', 'มาก', 'ปานกลาง', 'น้อย', 'น้อยที่สุด'],
@@ -30,7 +30,7 @@ function surveyOptions_(q) {
 
 function surveyOpen_(settings) {
   settings = settings || getSettings_();
-  return { pre: settings.survey_pre_open !== 'FALSE', post: settings.survey_post_open !== 'FALSE', title: settings.survey_title || 'แบบสอบถามก่อน-หลังเข้าร่วมโครงการ' };
+  return { pre: settings.survey_pre_open !== 'FALSE', post: settings.survey_post_open !== 'FALSE', sat: settings.survey_sat_open !== 'FALSE', title: settings.survey_title || 'แบบสอบถามก่อน-หลังเข้าร่วมโครงการ' };
 }
 
 /** ข้อมูลแบบสอบถามที่ส่งให้หน้าแอปตามสิทธิ์ (เรียกจาก getAll) */
@@ -83,6 +83,7 @@ function surveySettings(token, obj) {
   withLock_(function () {
     if (obj.pre !== undefined) setSetting_('survey_pre_open', isTrue_(obj.pre) ? 'TRUE' : 'FALSE');
     if (obj.post !== undefined) setSetting_('survey_post_open', isTrue_(obj.post) ? 'TRUE' : 'FALSE');
+    if (obj.sat !== undefined) setSetting_('survey_sat_open', isTrue_(obj.sat) ? 'TRUE' : 'FALSE');
     if (obj.title !== undefined) setSetting_('survey_title', text_(obj.title, 200));
   });
   return getAll(token);
@@ -90,15 +91,15 @@ function surveySettings(token, obj) {
 
 /* ---------- บันทึกคำตอบ (สมาชิกตอบเอง / เจ้าหน้าที่บันทึกแทนจากแบบสอบถามกระดาษ) ---------- */
 function saveSurveyResponse_(s, r) {
-  var stage = r.stage === 'post' ? 'post' : r.stage === 'pre' ? 'pre' : '';
-  if (!stage) throw new Error('ไม่ทราบว่าเป็นแบบสอบถามก่อนหรือหลัง');
+  var stage = ['pre', 'post', 'sat'].indexOf(r.stage) !== -1 ? r.stage : '';
+  if (!stage) throw new Error('ไม่ทราบว่าเป็นแบบสอบถามชุดใด');
   var m = memberFor_(s, s.role === 'member' ? s.id : r.memberId);
-  if (s.role === 'member' && !surveyOpen_()[stage]) throw new Error('ขณะนี้ปิดรับแบบสอบถาม' + (stage === 'pre' ? 'ก่อน' : 'หลัง') + 'เข้าร่วมโครงการ');
+  if (s.role === 'member' && !surveyOpen_()[stage]) throw new Error('ขณะนี้ปิดรับ' + { pre: 'แบบสอบถามก่อนเข้าร่วมโครงการ', post: 'แบบสอบถามหลังเข้าร่วมโครงการ', sat: 'แบบประเมินความพึงพอใจ' }[stage]);
   var input = r.answers;
   if (typeof input === 'string') { try { input = JSON.parse(input); } catch (err) { input = {}; } }
   input = input || {};
   var qs = readTable_('SurveyQuestions').filter(function (q) {
-    return (isTrue_(q.active) || q.active === '') && (q.stages === 'both' || q.stages === stage || !q.stages);
+    return (isTrue_(q.active) || q.active === '') && (q.stages === stage || (stage !== 'sat' && (q.stages === 'both' || !q.stages)));
   });
   var clean = {}, missing = [];
   qs.forEach(function (q) {
@@ -150,4 +151,22 @@ function seedSurvey_() {
   }));
 }
 
-export { LIKERT_PRESETS, SURVEY_STAGES, SURVEY_TYPES, deleteSurveyResponseCheck_, saveSurveyQuestion_, saveSurveyResponse_, seedSurvey_, surveyData_, surveyOpen_, surveyOptions_, surveyReorder, surveySettings };
+/** แบบประเมินความพึงพอใจต่อระบบ: เพิ่มครั้งเดียวต่อท้ายข้อคำถามเดิม (ลบหรือแก้แล้วจะไม่ถูกใส่กลับ) */
+function seedSat_() {
+  if (getSettings_().satVersion === '1') return;
+  var all = readTable_('SurveyQuestions'), now = nowIso_();
+  if (!all.some(function (q) { return q.stages === 'sat'; })) {
+    var n = all.reduce(function (m, q) { return Math.max(m, Number(q.order) || 0); }, 0), rows = [];
+    SAT_SECTIONS.forEach(function (s) {
+      s.items.forEach(function (it) {
+        var type = it.type || s.type || 'likert';
+        rows.push({ id: newId_(), section: s.name, code: it.code, text: it.text, type: type, options: type === 'likert' ? LIKERT_PRESETS.sat.join('\n') : (it.options || []).join('\n'),
+          required: it.optional || s.optional ? 'FALSE' : 'TRUE', stages: 'sat', order: String(++n), active: 'TRUE', createdAt: now, updatedAt: now });
+      });
+    });
+    appendRows_('SurveyQuestions', rows);
+  }
+  setSetting_('satVersion', '1');
+}
+
+export { seedSat_, LIKERT_PRESETS, SURVEY_STAGES, SURVEY_TYPES, deleteSurveyResponseCheck_, saveSurveyQuestion_, saveSurveyResponse_, seedSurvey_, surveyData_, surveyOpen_, surveyOptions_, surveyReorder, surveySettings };

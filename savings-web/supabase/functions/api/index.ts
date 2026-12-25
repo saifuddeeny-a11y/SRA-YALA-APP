@@ -154,8 +154,8 @@ async function handle(fn: string, args: any[]): Promise<unknown> {
   }
   if (fn === 'importReadSheet') return await fetchSheet(await run(token, ['Users'], false, (a) => a.importSheetId(token, args[1])) as string);
   if (fn === 'publicInfo' && !seeded) {
-    const [{ n }] = await sql`select count(*)::int as n from public.app_settings where key = 'faqVersion' and value = '2'`;
-    if (!n) await run('', ['Settings', 'FAQ', 'SurveyQuestions'], true, (a) => a.seedDefaults());
+    const [{ n }] = await sql`select count(*)::int as n from public.app_settings where (key = 'faqVersion' and value = '2') or (key = 'satVersion' and value = '1')`;
+    if (n < 2) await run('', ['Settings', 'FAQ', 'SurveyQuestions'], true, (a) => a.seedDefaults());
     seeded = true;
     sql`delete from public.app_cache where expires_at < now()`.catch(() => {});
   }

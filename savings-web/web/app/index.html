@@ -216,6 +216,10 @@
   .lk input:checked + span b { color: #fff; }
   .lk input:focus-visible + span, .ch input:focus-visible + span { box-shadow: 0 0 0 3px var(--brand-soft); }
   @media (max-width: 420px) { .lk { grid-template-columns: 1fr; } .lk span { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 9px 12px; font-size: 14.5px; gap: 10px; } .lk span b { font-size: 16px; min-width: 18px; } }
+  .lk.lkc { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .lk.lkc span { min-height: 46px; flex-direction: column; justify-content: center; padding: 4px 2px; gap: 0; font-size: 0; }
+  .lk.lkc span b { font-size: 18px; }
+  @media (min-width: 700px) { .lk.lkc span { font-size: 12px; } }
   .ch { display: flex; flex-wrap: wrap; gap: 6px; }
   .ch span { display: inline-block; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; font-size: 15px; }
   .ch input:checked + span { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
@@ -228,6 +232,7 @@
   .db .tr span { font-size: 12.5px; color: var(--ink-2); font-family: var(--font-head); white-space: nowrap; }
   .tb.sv td:first-child { white-space: normal; min-width: 170px; }
   .tb.sv tr.sub td { background: var(--surface-2); font-family: var(--font-head); color: var(--brand-ink); text-align: left; }
+  .tb.sv tr.sub td:not(:first-child) { text-align: right; }
   .chq { padding: 10px 0; border-top: 1px solid var(--line); } .chq:first-of-type { border-top: 0; }
   .chq .chips { margin-top: 4px; gap: 6px; }
 
@@ -240,6 +245,11 @@
   .pin small { color: var(--muted); word-break: break-all; }
   #install { position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + var(--safe-b) + 12px); width: min(440px, calc(100% - 24px)); background: #1d2a25; color: #fff; border-radius: 14px; padding: 10px 12px 10px 16px; display: flex; align-items: center; gap: 10px; font-size: 14.5px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
   #install .x { background: none; border: 0; color: #fff; font-size: 18px; cursor: pointer; min-width: 40px; min-height: 40px; }
+  #rp { display: none; }
+  @media print { body.rp > *:not(#rp) { display: none !important; } body.rp #rp { display: block; }
+    #rp { color: #000; font: 11.5pt/1.55 Sarabun, sans-serif; } #rp h1 { font-size: 18pt; } #rp h2 { font-size: 15pt; margin: 16pt 0 4pt; color: #0f5e4b; break-after: avoid; } #rp h3 { font-size: 12.5pt; margin: 10pt 0 4pt; break-after: avoid; } #rp p { margin: 0 0 5pt; }
+    #rp table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; table-layout: fixed; } #rp caption { text-align: left; font-weight: 600; padding-bottom: 3pt; } #rp th, #rp td { border: .6pt solid #9aa39e; padding: 2.5pt 5pt; text-align: center; vertical-align: middle; font-size: 10.5pt; } #rp td:first-child, #rp .sub td { text-align: left; } #rp .sub td, #rp .tot td { font-weight: 600; } #rp tr { break-inside: avoid; } #rp tr.sub { break-after: avoid; }
+    #rp figure { margin: 4pt 0 10pt; break-inside: avoid; } #rp img { width: 100%; } #rp figcaption { font-weight: 600; } #rp .rp-n { font-size: 9.5pt; color: #444; } #rp .rp-s { color: #b3261e; font-weight: 600; } @page { size: A4; margin: 18mm 16mm; } }
   @media print { body { background: #fff; } .top, .nav, .fab, .noprint, #install, .toasts, .sheet, .scrim { display: none !important; } main { padding: 0; max-width: none; } .pins { grid-template-columns: repeat(3, 1fr); } }
 </style>
 </head>
@@ -459,8 +469,8 @@ var CFG = window.SRA_CFG;
   const NAV_STAFF = [['dash', '📊', 'ภาพรวม'], ['entry', '✍️', 'บันทึก'], ['members', '👥', 'สมาชิก'], ['clinic', '🩺', 'คลินิกหนี้'], ['more', '☰', 'เพิ่มเติม']];
   const NAV_MEMBER = [['home', '🏠', 'หน้าแรก'], ['mysav', '💰', 'เงินออม'], ['clinic', '🩺', 'คลินิกหนี้'], ['chat', '💬', 'ผู้ช่วย'], ['me', '👤', 'ฉัน']];
   const TITLES = { dash: 'ภาพรวมกลุ่มอาชีพ', entry: 'บันทึกรายการ', pins: 'รหัสผ่านสมาชิก', members: 'สมาชิก', member: 'ข้อมูลสมาชิก', clinic: 'คลินิกแก้หนี้', cmember: 'คลินิกแก้หนี้', more: 'เพิ่มเติม', groups: 'กลุ่มอาชีพ',
-    settings: 'ตั้งค่า', users: 'ผู้ใช้งาน', faq: 'คลังคำตอบแชตบอต', chatlog: 'คำถามที่ถามแชตบอต', chat: 'ผู้ช่วยการเงิน', home: 'หน้าแรก', mysav: 'เงินออมของฉัน', me: 'ข้อมูลของฉัน', ledger: 'รายรับ-รายจ่ายกลุ่ม', import: 'นำเข้า / อัปเดตข้อมูล', survey: 'แบบสอบถามก่อน-หลัง', sform: 'ตอบแบบสอบถาม', sdash: 'แบบสอบถามก่อน-หลัง', squestions: 'ข้อคำถามแบบสอบถาม' };
-  const PARENT = { pins: 'members', member: 'members', cmember: 'clinic', groups: 'more', settings: 'more', users: 'more', faq: 'more', chatlog: 'more', ledger: 'more', import: 'more', sdash: 'more', squestions: 'sdash' };
+    settings: 'ตั้งค่า', users: 'ผู้ใช้งาน', faq: 'คลังคำตอบแชตบอต', chatlog: 'คำถามที่ถามแชตบอต', chat: 'ผู้ช่วยการเงิน', home: 'หน้าแรก', mysav: 'เงินออมของฉัน', me: 'ข้อมูลของฉัน', ledger: 'รายรับ-รายจ่ายกลุ่ม', import: 'นำเข้า / อัปเดตข้อมูล', survey: 'แบบสอบถามก่อน-หลัง', sform: 'ตอบแบบสอบถาม', sdash: 'แบบสอบถามก่อน-หลัง', satdash: 'ความพึงพอใจต่อระบบ', squestions: 'ข้อคำถามแบบสอบถาม' };
+  const PARENT = { pins: 'members', member: 'members', cmember: 'clinic', groups: 'more', settings: 'more', users: 'more', faq: 'more', chatlog: 'more', ledger: 'more', import: 'more', sdash: 'more', satdash: 'more', squestions: 'sdash' };
   function shell() {
     const nav = isStaff() ? NAV_STAFF : NAV_MEMBER;
     root.innerHTML = '<header class="top"><div class="in"><button class="back" id="backBtn" hidden aria-label="ย้อนกลับ">←</button><div class="ttl"><b id="vt"></b><small>' + esc(CFG.appName) + ' · ' + esc(D.user.name) +
@@ -988,7 +998,7 @@ var CFG = window.SRA_CFG;
       '<div class="tiles"><div class="tile" data-go="clinic" style="cursor:pointer"><div class="l">🩺 หนี้คงเหลือ</div><div class="n">' + money(di.total) + '</div><div class="s">' + (di.active.length ? di.active.length + ' รายการ · ' : '') + 'แตะเพื่อวางแผน</div></div>' +
       '<div class="tile"><div class="l">หนี้ต่อรายได้</div><div style="margin-top:4px">' + dtiPill(di.dti) + '</div></div>' +
       (gs ? '<div class="tile"><div class="l">🧺 เงินออมทั้งกลุ่ม</div><div class="n">' + short(gs.savings) + '</div><div class="s">' + gs.members + ' สมาชิก</div></div><div class="tile"><div class="l">กองทุนกลุ่ม</div><div class="n">' + short(gs.fund) + '</div><div class="s">รายรับ − รายจ่ายของกลุ่ม</div></div>' : '') + '</div>' +
-      pwCard() + svHomeCard() +
+      pwCard() + svHomeCard() + satHomeCard() +
       '<div class="card" style="display:flex;gap:12px;align-items:center;cursor:pointer" data-go="chat"><div style="font-size:30px">💬</div><div class="grow"><b style="font-family:var(--font-head)">มีคำถามเรื่องเงิน ถาม' + esc(CFG.botName || 'น้องออม') + 'ได้เลย</b><div class="small muted">ออมยังไง · หนี้ก้อนไหนจ่ายก่อน · หนี้นอกระบบ</div></div><span>→</span></div>' +
       '<div class="row between"><h3 style="margin:0 0 8px">รายการล่าสุด</h3>' + (D.savings.length ? '<a href="#" data-go="mysav">ดูทั้งหมด →</a>' : '') + '</div>' +
       (txs.length ? '<div class="list">' + txs.map(t => savRow(t, false)).join('') + '</div>' : '<div class="card empty">ยังไม่มีรายการ — นำเงินไปฝากกับเจ้าหน้าที่กลุ่ม</div>');
@@ -1026,9 +1036,9 @@ var CFG = window.SRA_CFG;
   /* ================= เจ้าหน้าที่: เพิ่มเติม ================= */
   VIEWS.more = function () {
     const item = (go, e, t, s) => '<div class="li tap" data-go="' + go + '"><div class="ic">' + e + '</div><div><div class="t">' + t + '</div><div class="s">' + s + '</div></div><div class="a">›</div></div>';
-    return '<div class="list">' + item('sdash', '📝', 'แบบสอบถามก่อน-หลัง & แดชบอร์ด', 'ผลเปรียบเทียบก่อน-หลังเข้าร่วม · บันทึกแทนสมาชิก' + (isAdmin() ? ' · แก้ไขข้อคำถาม' : '')) + item('chat', '💬', 'ผู้ช่วยการเงิน (แชตบอต)', 'ตอบคำถามการออมและการแก้หนี้อัตโนมัติ') + item('groups', '🧺', 'กลุ่มอาชีพ', isAdmin() ? 'เพิ่ม/แก้ไขกลุ่ม เงินสัจจะ เป้าหมาย' : 'ข้อมูลกลุ่มอาชีพ') +
+    return '<div class="list">' + item('sdash', '📝', 'แบบสอบถามก่อน-หลัง & แดชบอร์ด', 'ผลเปรียบเทียบก่อน-หลังเข้าร่วม · บันทึกแทนสมาชิก' + (isAdmin() ? ' · แก้ไขข้อคำถาม' : '')) + item('satdash', '⭐', 'ความพึงพอใจต่อระบบ & รายงาน', 'แดชบอร์ดผลประเมิน · สร้างไฟล์ Word PDF Excel ส่งรายงาน') + item('chat', '💬', 'ผู้ช่วยการเงิน (แชตบอต)', 'ตอบคำถามการออมและการแก้หนี้อัตโนมัติ') + item('groups', '🧺', 'กลุ่มอาชีพ', isAdmin() ? 'เพิ่ม/แก้ไขกลุ่ม เงินสัจจะ เป้าหมาย' : 'ข้อมูลกลุ่มอาชีพ') +
       item('import', '⬆', 'นำเข้า / อัปเดตข้อมูลจากไฟล์', 'Excel, CSV หรือลิงก์ Google Sheet — สร้างกลุ่ม สมาชิก และยอดออมให้อัตโนมัติ') +
-      (isAdmin() ? item('users', '🧑‍💼', 'ผู้ใช้งาน (เจ้าหน้าที่)', 'เพิ่มเจ้าหน้าที่ประจำกลุ่ม / ผู้ดูแล') + item('faq', '📚', 'คลังคำตอบแชตบอต', 'คำถาม-คำตอบที่ใช้เมื่อไม่มี AI') + item('chatlog', '🗂️', 'คำถามที่ถามแชตบอต', 'ดูว่าสมาชิกสงสัยเรื่องอะไร') + item('settings', '⚙️', 'ตั้งค่าแอป & AI', 'ชื่อแอป ชื่อแชตบอต คีย์ OpenAI') : '') + '</div>' +
+      (isAdmin() ? item('users', '🧑‍💼', 'ผู้ใช้งาน (เจ้าหน้าที่)', 'เพิ่มเจ้าหน้าที่ประจำกลุ่ม / ผู้ดูแล') + item('faq', '📚', 'คลังคำตอบแชตบอต', 'คำถาม-คำตอบที่ใช้เมื่อไม่มี AI') + item('chatlog', '🗂️', 'คำถามที่ถามแชตบอต', 'ดูว่าสมาชิกสงสัยเรื่องอะไร') + item('settings', '⚙️', 'ตั้งค่าแอป & AI', 'ชื่อแอป ชื่อแชตบอต คีย์ AI') : '') + '</div>' +
       (isAdmin() && D.dbUrl ? '<p><a href="' + esc(D.dbUrl) + '" target="_blank" rel="noopener">📗 เปิดฐานข้อมูล (Supabase) ↗</a></p>' : '') +
       '<form class="card" id="pw"><h3>🔒 เปลี่ยนรหัสผ่าน</h3><label class="fld"><span>รหัสผ่านเดิม</span><input name="o" type="password" autocomplete="current-password"></label><label class="fld"><span>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</span><input name="n" type="password" autocomplete="new-password"></label><button class="btn" type="submit">เปลี่ยนรหัสผ่าน</button></form>' +
       '<button class="btn ghost block" id="lo">ออกจากระบบ</button>';
@@ -1330,19 +1340,20 @@ var CFG = window.SRA_CFG;
   /* ================================================================
    *  แบบสอบถามก่อน-หลัง (Pre/Post) + แดชบอร์ด + จัดการข้อคำถาม
    * ================================================================ */
-  const SV = () => D.survey || { questions: [], responses: [], open: { pre: true, post: true, title: 'แบบสอบถามก่อน-หลัง' }, presets: {} };
-  const STAGE_N = { pre: 'ก่อนเข้าร่วม', post: 'หลังเข้าร่วม' };
-  const STAGE_E = { pre: '🅰️', post: '🅱️' };
+  const SV = () => D.survey || { questions: [], responses: [], open: { pre: true, post: true, sat: true, title: 'แบบสอบถามก่อน-หลัง' }, presets: {} };
+  const STAGE_N = { pre: 'ก่อนเข้าร่วม', post: 'หลังเข้าร่วม', sat: 'ความพึงพอใจต่อระบบ' };
+  const STAGE_E = { pre: '🅰️', post: '🅱️', sat: '⭐' };
+  const stageTitle = st => st === 'sat' ? 'แบบประเมินความพึงพอใจต่อระบบ' : 'แบบสอบถาม' + STAGE_N[st] + 'โครงการ';
   const TYPE_N = { likert: 'มาตรประมาณค่า 5 ระดับ', choice: 'เลือก 1 ข้อ', multi: 'เลือกได้หลายข้อ', number: 'ตัวเลข', text: 'ข้อความสั้น', textarea: 'ข้อความยาว' };
-  const STAGES_N = { both: 'ก่อน + หลัง', pre: 'ก่อนเท่านั้น', post: 'หลังเท่านั้น' };
+  const STAGES_N = { both: 'ก่อน + หลัง', pre: 'ก่อนเท่านั้น', post: 'หลังเท่านั้น', sat: 'ประเมินระบบ' };
   const qActive = q => truthy(q.active) || q.active === '';
   const qOpts = q => String(q.options || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-  const qFor = stage => SV().questions.filter(q => qActive(q) && (q.stages === stage || q.stages === 'both' || !q.stages)).sort((a, b) => num(a.order) - num(b.order));
+  const qFor = stage => SV().questions.filter(q => qActive(q) && (q.stages === stage || (stage !== 'sat' && (q.stages === 'both' || !q.stages)))).sort((a, b) => num(a.order) - num(b.order));
   const qLabel = q => (q.code ? q.code + ' ' : '') + q.text;
   function respOf(memberId, stage) { return SV().responses.find(r => r.memberId === memberId && r.stage === stage); }
   function ansOf(r) { if (!r) return {}; try { return JSON.parse(r.answers || '{}'); } catch (e) { return {}; } }
   function sections(list) { const out = []; list.forEach(q => { let s = out.find(x => x.name === (q.section || 'ทั่วไป')); if (!s) out.push(s = { name: q.section || 'ทั่วไป', qs: [] }); s.qs.push(q); }); return out; }
-  function likertLevel(m) { return m == null ? '-' : m >= 4.21 ? 'มากที่สุด' : m >= 3.41 ? 'มาก' : m >= 2.61 ? 'ปานกลาง' : m >= 1.81 ? 'น้อย' : 'น้อยที่สุด'; }
+  function likertLevel(m) { if (m == null) return '-'; m = Math.round(m * 100) / 100; return m >= 4.21 ? 'มากที่สุด' : m >= 3.41 ? 'มาก' : m >= 2.61 ? 'ปานกลาง' : m >= 1.81 ? 'น้อย' : 'น้อยที่สุด'; }
   const f2 = v => v == null || isNaN(v) ? '-' : Number(v).toFixed(2);
 
   /* ---------- สถิติ: ค่าเฉลี่ย, SD, paired t-test ---------- */
@@ -1398,30 +1409,31 @@ var CFG = window.SRA_CFG;
 
   /* ================= สมาชิก: หน้าแบบสอบถาม ================= */
   function surveyCard(memberId, self) {
-    const o = SV().open, pre = respOf(memberId, 'pre'), post = respOf(memberId, 'post');
+    const o = SV().open;
     const one = st => {
-      const r = st === 'pre' ? pre : post, open = o[st] || !self;
-      return '<div class="li ' + (open ? 'tap' : '') + '"' + (open ? ' data-go="sform" data-arg="' + esc((self ? '' : memberId + '|') + st) + '"' : '') + '><div class="ic">' + STAGE_E[st] + '</div><div style="min-width:0"><div class="t">แบบสอบถาม' + STAGE_N[st] + 'โครงการ</div>' +
+      const r = respOf(memberId, st), open = o[st] || !self;
+      return '<div class="li ' + (open ? 'tap' : '') + '"' + (open ? ' data-go="sform" data-arg="' + esc((self ? '' : memberId + '|') + st) + '"' : '') + '><div class="ic">' + STAGE_E[st] + '</div><div style="min-width:0"><div class="t">' + stageTitle(st) + '</div>' +
         '<div class="s">' + (r ? '✓ ตอบแล้ว ' + thDate(r.date) + (open ? ' · แตะเพื่อแก้ไข' : '') : open ? 'ยังไม่ได้ตอบ · ' + qFor(st).length + ' ข้อ' : 'ยังไม่เปิดให้ตอบ') + '</div></div>' +
         '<div class="a">' + (r ? '<span class="pill ok">ตอบแล้ว</span>' : open ? '<span class="pill warn">ยังไม่ตอบ</span>' : '🔒') + '</div></div>';
     };
-    return '<div class="list">' + one('pre') + one('post') + '</div>';
+    return '<div class="list">' + one('pre') + one('post') + (qFor('sat').length ? one('sat') : '') + '</div>';
   }
   VIEWS.survey = function () {
-    return '<div class="card"><h3>📝 ' + esc(SV().open.title) + '</h3><p class="small muted" style="margin:0">ตอบแบบสอบถาม <b>ก่อน</b> เริ่มกิจกรรม และ <b>หลัง</b> จบกิจกรรม เพื่อวัดการเปลี่ยนแปลงด้านการออม การจัดการหนี้ และความรู้ทางการเงินของครัวเรือน ข้อมูลใช้เพื่อพัฒนาโครงการเท่านั้น</p></div>' + surveyCard(D.user.id, true);
+    return '<div class="card"><h3>📝 ' + esc(SV().open.title) + '</h3><p class="small muted" style="margin:0">ตอบแบบสอบถาม <b>ก่อน</b> เริ่มกิจกรรม และ <b>หลัง</b> จบกิจกรรม เพื่อวัดการเปลี่ยนแปลงด้านการออม การจัดการหนี้ และความรู้ทางการเงินของครัวเรือน ข้อมูลใช้เพื่อพัฒนาโครงการเท่านั้น เมื่อได้ลองใช้แอปแล้ว ช่วยตอบ <b>แบบประเมินความพึงพอใจต่อระบบ</b> ด้วย</p></div>' + surveyCard(D.user.id, true);
   };
 
   /* ================= แบบฟอร์มตอบ (สมาชิก / เจ้าหน้าที่บันทึกแทน) ================= */
   VIEWS.sform = function (arg) {
     const parts = String(arg || '').split('|'), stage = parts.length > 1 ? parts[1] : parts[0], memberId = parts.length > 1 ? parts[0] : D.user.id;
-    const m = memberOf(memberId), r = respOf(memberId, stage), a = ansOf(r), qs = qFor(stage);
+    const m = memberOf(memberId), r = respOf(memberId, stage), a = ansOf(r), qs = qFor(stage), sat = stage === 'sat';
+    if (sat && !r) { const p = ansOf(respOf(memberId, 'pre')); qs.filter(q => q.type === 'choice').forEach(q => { const x = qFor('pre').find(z => z.type === 'choice' && z.text === q.text); if (x && qOpts(q).indexOf(p[x.id]) !== -1) a[q.id] = p[x.id]; }); }
     if (!m.id || !STAGE_N[stage]) return '<div class="card empty">ไม่พบข้อมูล</div>';
     if (!qs.length) return '<div class="card empty">ยังไม่มีข้อคำถามสำหรับแบบสอบถามนี้' + (isAdmin() ? ' — <a href="#" data-go="squestions">เพิ่มข้อคำถาม</a>' : '') + '</div>';
     let n = 0;
     const qHtml = q => {
       n++; const v = a[q.id], name = 'q_' + q.id, req = truthy(q.required) ? ' <span class="req">*</span>' : '', opts = qOpts(q);
       let input = '';
-      if (q.type === 'likert') input = '<div class="lk">' + opts.map((o, i) => { const sc = opts.length - i; return '<label><input type="radio" name="' + name + '" value="' + sc + '"' + (String(v) === String(sc) ? ' checked' : '') + '><span><b>' + sc + '</b>' + esc(o) + '</span></label>'; }).join('') + '</div>';
+      if (q.type === 'likert') input = '<div class="lk' + (sat && opts.length === 5 ? ' lkc' : '') + '">' + opts.map((o, i) => { const sc = opts.length - i; return '<label><input type="radio" aria-label="' + esc(sc + ' ' + o) + '" name="' + name + '" value="' + sc + '"' + (String(v) === String(sc) ? ' checked' : '') + '><span><b>' + sc + '</b>' + esc(o) + '</span></label>'; }).join('') + '</div>';
       else if (q.type === 'choice') input = '<div class="ch">' + opts.map(o => '<label><input type="radio" name="' + name + '" value="' + esc(o) + '"' + (v === o ? ' checked' : '') + '><span>' + esc(o) + '</span></label>').join('') + '</div>';
       else if (q.type === 'multi') { const set = String(v || '').split(' | '); input = '<div class="ch">' + opts.map(o => '<label><input type="checkbox" name="' + name + '" value="' + esc(o) + '"' + (set.indexOf(o) !== -1 ? ' checked' : '') + '><span>' + esc(o) + '</span></label>').join('') + '</div>'; }
       else if (q.type === 'number') input = '<input class="inp" name="' + name + '" type="number" inputmode="decimal" step="any" value="' + esc(v == null ? '' : v) + '">';
@@ -1429,10 +1441,11 @@ var CFG = window.SRA_CFG;
       else input = '<input class="inp" name="' + name + '" value="' + esc(v || '') + '">';
       return '<div class="q" data-q="' + esc(q.id) + '"><div class="qt"><span class="qn">' + n + '</span>' + esc(q.text) + req + '</div>' + input + '</div>';
     };
-    return '<div class="card"><h3 style="margin-bottom:4px">' + STAGE_E[stage] + ' แบบสอบถาม' + STAGE_N[stage] + 'โครงการ</h3><p class="small muted" style="margin:0">' + esc(m.memberNo + ' · ' + m.name + ' · ' + groupName(m.groupId)) +
-      (r ? ' · ตอบล่าสุด ' + thDate(r.date) : '') + '</p>' + (memberId !== D.user.id ? '<p class="small" style="margin:6px 0 0;color:var(--warn)">✍️ เจ้าหน้าที่บันทึกแทนสมาชิก (เช่น จากแบบสอบถามกระดาษ)</p>' : '') + '</div>' +
+    return '<div class="card"><h3 style="margin-bottom:4px">' + STAGE_E[stage] + ' ' + stageTitle(stage) + '</h3><p class="small muted" style="margin:0">' + esc(m.memberNo + ' · ' + m.name + ' · ' + groupName(m.groupId)) +
+      (r ? ' · ตอบล่าสุด ' + thDate(r.date) : '') + '</p>' + (memberId !== D.user.id ? '<p class="small" style="margin:6px 0 0;color:var(--warn)">✍️ เจ้าหน้าที่บันทึกแทนสมาชิก (เช่น จากแบบสอบถามกระดาษ)</p>' : '') +
+      (sat ? '<p class="small" style="margin:6px 0 0">ให้คะแนน <b>5 = มากที่สุด</b> ไล่ลงถึง <b>1 = น้อยที่สุด</b> ข้อที่ไม่มีดอกจัน (*) และไม่เคยใช้ ข้ามได้ ตอบตามจริงได้เลย ผู้ดูแลเห็นว่าใครตอบ แต่รายงานสรุปไม่แสดงชื่อ</p>' : '') + '</div>' +
       '<form id="svf" novalidate>' + (isStaff() ? '<div class="card"><label class="fld" style="margin:0"><span>วันที่ตอบแบบสอบถาม</span><input name="sdate" type="date" value="' + esc((r && r.date) || today()) + '"></label></div>' : '') +
-      sections(qs).map(s => '<div class="card sv-sec"><h3>' + esc(s.name) + '</h3>' + s.qs.map(qHtml).join('') + '</div>').join('') +
+      sections(qs).map(s => '<div class="card sv-sec"><h3>' + esc(s.name) + '</h3>' + (sat && s.qs.some(q => q.type === 'likert') ? '<div class="small muted" style="display:flex;justify-content:space-between"><span>5 มากที่สุด</span><span>1 น้อยที่สุด</span></div>' : '') + s.qs.map(qHtml).join('') + '</div>').join('') +
       '<div class="svbar"><span class="small muted" id="svProg"></span><button class="btn" type="submit">💾 ส่งแบบสอบถาม</button></div></form>';
   };
   BIND.sform = function (v, arg) {
@@ -1462,7 +1475,7 @@ var CFG = window.SRA_CFG;
       if (r.miss.length) { toast('ยังไม่ได้ตอบ ' + r.miss.length + ' ข้อ (ข้อที่มีกรอบสีแดง)', 'err'); const b = $('.q.bad', f); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> กำลังบันทึก';
       mutate('saveRecord', 'SurveyResponses', { memberId: memberId, stage: stage, date: f.sdate ? f.sdate.value : today(), answers: r.ans })
-        .then(() => { toast('บันทึกแบบสอบถามเรียบร้อย ขอบคุณค่ะ', 'ok'); if (isStaff()) svTab = 'people'; go(isStaff() ? 'sdash' : 'survey', null, true); })
+        .then(() => { toast('บันทึกแบบสอบถามเรียบร้อย ขอบคุณค่ะ', 'ok'); if (isStaff()) { if (stage === 'sat') saTab = 'people'; else svTab = 'people'; } go(isStaff() ? (stage === 'sat' ? 'satdash' : 'sdash') : 'survey', null, true); })
         .catch(() => { btn.disabled = false; btn.textContent = '💾 ส่งแบบสอบถาม'; });
     });
   };
@@ -1472,11 +1485,11 @@ var CFG = window.SRA_CFG;
   function svScope() {
     const ms = D.members.filter(m => (!svG || m.groupId === svG));
     const ids = {}; ms.forEach(m => ids[m.id] = true);
-    const rs = SV().responses.filter(r => ids[r.memberId]);
+    const rs = SV().responses.filter(r => ids[r.memberId] && r.stage !== 'sat');
     return { ms, rs, pre: rs.filter(r => r.stage === 'pre'), post: rs.filter(r => r.stage === 'post') };
   }
   function svAnalyze() {
-    const sc = svScope(), qs = SV().questions.filter(qActive).sort((a, b) => num(a.order) - num(b.order));
+    const sc = svScope(), qs = SV().questions.filter(q => qActive(q) && q.stages !== 'sat').sort((a, b) => num(a.order) - num(b.order));
     const preBy = {}, postBy = {};
     sc.pre.forEach(r => preBy[r.memberId] = ansOf(r)); sc.post.forEach(r => postBy[r.memberId] = ansOf(r));
     const paired = Object.keys(preBy).filter(id => postBy[id]);
@@ -1511,7 +1524,7 @@ var CFG = window.SRA_CFG;
 
   VIEWS.sdash = function () {
     const A = svAnalyze(), sc = A.sc, o = SV().open;
-    const tabs = '<div class="seg" style="margin-bottom:12px"><button type="button" data-svt="dash" class="' + (svTab === 'dash' ? 'on' : '') + '">📊 แดชบอร์ด</button><button type="button" data-svt="people" class="' + (svTab === 'people' ? 'on' : '') + '">👥 ผู้ตอบ</button>' + (isAdmin() ? '<button type="button" data-go="squestions">❓ ข้อคำถาม</button>' : '') + '</div>';
+    const tabs = '<div class="seg" style="margin-bottom:12px"><button type="button" data-svt="dash" class="' + (svTab === 'dash' ? 'on' : '') + '">📊 แดชบอร์ด</button><button type="button" data-svt="people" class="' + (svTab === 'people' ? 'on' : '') + '">👥 ผู้ตอบ</button>' + (isAdmin() ? '<button type="button" data-go="squestions">❓ ข้อคำถาม</button>' : '') + '</div>' + '<div class="card tap" data-go="satdash" style="display:flex;gap:10px;align-items:center;cursor:pointer;padding:12px 16px"><span style="font-size:22px">⭐</span><b class="grow" style="font-family:var(--font-head)">ประเมินความพึงพอใจต่อระบบ และไฟล์รายงาน</b><span style="color:var(--brand)">›</span></div>';
     const filt = '<div class="filters"><select id="svg">' + opt(D.groups.map(g => [g.id, (g.icon ? g.icon + ' ' : '') + g.name]), svG, isAdmin() ? 'ทุกกลุ่มอาชีพ' : 'ทุกกลุ่ม') + '</select>' +
       '<button class="btn sm ghost" id="svCsv">⬇ ส่งออก CSV (ก่อน-หลัง)</button></div>';
     const active = sc.ms.filter(m => truthy(m.active)).length;
@@ -1594,13 +1607,116 @@ var CFG = window.SRA_CFG;
     };
   };
 
+  /* ================= ความพึงพอใจต่อระบบ: แดชบอร์ด + ไฟล์รายงาน ================= */
+  let saTab = 'dash', saG = '';
+  const satName = s => s.replace(/\s*\(ไม่เคยใช้.*?\)\s*$/, '');
+  function satHomeCard() {
+    const r = respOf(D.user.id, 'sat'), n = qFor('sat').length;
+    if (!n || (!SV().open.sat && !r)) return '';
+    return '<div class="card" style="display:flex;gap:12px;align-items:center;cursor:pointer" data-go="' + (SV().open.sat ? 'sform' : 'survey') + '" data-arg="sat"><div style="font-size:28px">⭐</div><div class="grow"><b style="font-family:var(--font-head)">ประเมินความพึงพอใจต่อระบบ</b><div class="small muted">' + (r ? 'ตอบแล้ว ✓ ' + thDate(r.date) : 'ลองใช้แอปแล้วเป็นอย่างไร ช่วยให้คะแนน (' + n + ' ข้อ)') + '</div></div><span style="color:var(--brand)">›</span></div>';
+  }
+  /** สรุปสถิติทั้งหมดของแบบประเมิน — แดชบอร์ดและรายงานใช้ชุดเดียวกัน ตัวเลขจึงตรงกันเสมอ */
+  function satModel(gid) {
+    const ms = D.members.filter(m => !gid || m.groupId === gid), ids = {}; ms.forEach(m => ids[m.id] = m);
+    const rs = SV().responses.filter(r => r.stage === 'sat' && ids[r.memberId]).map(r => ({ g: ids[r.memberId].groupId, date: r.date, a: ansOf(r) }));
+    const N = ms.filter(m => truthy(m.active) || respOf(m.id, 'sat')).length, qs = qFor('sat');
+    const val = (x, q) => { const v = Number(x.a[q.id]); return v >= 1 && v <= 5 ? v : null; }, ok = v => v != null;
+    const lk = qs.filter(q => q.type === 'likert' && qOpts(q).length === 5);
+    const person = (x, list) => { const v = list.map(q => val(x, q)).filter(ok); return v.length ? mean(v) : null; };
+    const st = v => ({ n: v.length, m: mean(v), sd: sd(v), level: likertLevel(mean(v)) });
+    const dims = sections(lk).map(s => Object.assign({ name: satName(s.name), items: s.qs.map(q => { const v = rs.map(x => val(x, q)).filter(ok); return Object.assign({ code: q.code || '', text: q.text, dist: [5, 4, 3, 2, 1].map(k => v.filter(z => z === k).length) }, st(v)); }) }, st(rs.map(x => person(x, s.qs)).filter(ok))));
+    const pm = rs.map(x => person(x, lk)).filter(ok), dates = rs.map(x => x.date).filter(Boolean).sort();
+    // แอลฟาของครอนบาค: เฉพาะข้อบังคับ และผู้ที่ตอบครบทุกข้อ อย่างน้อย 10 คน
+    let alpha = null; const rq = lk.filter(q => truthy(q.required)), full = rs.map(x => rq.map(q => val(x, q))).filter(v => v.length && v.every(ok));
+    if (full.length >= 10 && rq.length > 1) { const vt = Math.pow(sd(full.map(v => v.reduce((s, z) => s + z, 0))), 2), vi = rq.reduce((s, q, i) => s + Math.pow(sd(full.map(v => v[i])), 2), 0); if (vt > 0) alpha = { a: rq.length / (rq.length - 1) * (1 - vi / vt), n: full.length, k: rq.length }; }
+    return { app: CFG.appName, group: gid ? groupName(gid) : '', N, n: rs.length, from: dates.length ? thDate(dates[0]) : '-', to: dates.length ? thDate(dates[dates.length - 1]) : '-', dims, alpha,
+      overall: Object.assign(st(pm), { high: pm.filter(v => v >= 3.405).length }),
+      profile: qs.filter(q => q.type === 'choice' || q.type === 'multi').map(q => { const v = rs.map(x => x.a[q.id]).filter(Boolean).map(z => String(z).split(' | ')); return { text: q.text, multi: q.type === 'multi', n: v.length, opts: qOpts(q).map(l => ({ l, c: v.filter(z => z.indexOf(l) !== -1).length })) }; }).filter(p => p.n),
+      groups: D.groups.filter(g => ms.some(m => m.groupId === g.id)).map(g => Object.assign({ name: g.name, N: ms.filter(m => m.groupId === g.id && (truthy(m.active) || respOf(m.id, 'sat'))).length }, st(rs.filter(x => x.g === g.id).map(x => person(x, lk)).filter(ok)))),
+      comments: qs.filter(q => q.type === 'text' || q.type === 'textarea').map(q => ({ text: q.text, list: rs.map(x => x.a[q.id]).filter(Boolean).sort((a, b) => a.localeCompare(b, 'th')) })),
+      raw: { head: lk.map(q => q.code || q.text), rows: rs.map(x => lk.map(q => { const v = val(x, q); return v == null ? '' : v; })).sort((a, b) => a.join().localeCompare(b.join())) } };
+  }
+  const oneBars = rows => '<div class="dbars">' + rows.map(r => '<div class="db" data-tip="' + esc(r[0] + '\nค่าเฉลี่ย ' + f2(r[1]) + ' (' + likertLevel(r[1]) + ')') + '"><div class="lb">' + esc(r[0]) + '</div><div class="tr"><i style="width:' + ((r[1] || 0) / 5 * 82) + '%;background:var(--brand)"></i><span>' + f2(r[1]) + ' ' + likertLevel(r[1]) + '</span></div></div>').join('') + '</div>';
+  VIEWS.satdash = function () {
+    const M = satModel(saG), o = M.overall, has = M.n > 0 && o.n > 0;
+    let h = '<div class="seg" style="margin-bottom:12px"><button type="button" data-sat="dash" class="' + (saTab === 'dash' ? 'on' : '') + '">📊 แดชบอร์ด</button><button type="button" data-sat="people" class="' + (saTab === 'people' ? 'on' : '') + '">👥 ผู้ตอบ</button>' + (isAdmin() ? '<button type="button" data-go="squestions">❓ ข้อคำถาม</button>' : '') + '</div>' +
+      '<div class="filters"><select id="sag" aria-label="กลุ่มอาชีพ">' + opt(D.groups.filter(g => D.members.some(m => m.groupId === g.id)).map(g => [g.id, (g.icon ? g.icon + ' ' : '') + g.name]), saG, 'ทุกกลุ่มอาชีพ') + '</select>' +
+      '<button class="btn sm" id="saRep"' + (has ? '' : ' disabled') + '>📄 สร้างไฟล์รายงาน</button><button class="btn sm ghost" id="saForm">🖨 แบบประเมินกระดาษ</button></div>' +
+      '<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">' +
+      '<div class="tile"><div class="l">ผู้ประเมิน</div><div class="n">' + M.n + '<small>/ ' + M.N + ' คน</small></div><div class="s">' + (M.N ? Math.round(M.n / M.N * 100) : 0) + '% · ' + (SV().open.sat ? 'เปิดรับอยู่' : '🔒 ปิดรับ') + '</div></div>' +
+      '<div class="tile"><div class="l">คะแนนเฉลี่ยรวม</div><div class="n">' + f2(o.m) + '<small>/ 5</small></div><div class="s">S.D. ' + f2(o.sd) + '</div></div>' +
+      '<div class="tile"><div class="l">ระดับความพึงพอใจ</div><div class="n">' + (has ? o.level : '-') + '</div><div class="s">รวมทุกข้อ</div></div>' +
+      '<div class="tile"><div class="l">พึงพอใจมากขึ้นไป</div><div class="n">' + (has ? Math.round(o.high / o.n * 100) : 0) + '<small>%</small></div><div class="s">เฉลี่ย 3.41 ขึ้นไป ' + o.high + ' คน</div></div></div>';
+    if (saTab === 'people') return h + satPeople();
+    if (!has) return h + '<div class="card empty">ยังไม่มีผู้ประเมิน จึงยังสร้างรายงานไม่ได้<br>ให้สมาชิกแตะการ์ด ⭐ ที่หน้าแรกของแอป หรือพิมพ์แบบประเมินกระดาษ แล้วบันทึกแทนที่แท็บ “ผู้ตอบ”</div>';
+    const D1 = M.dims.filter(d => d.n), items = D1.flatMap(d => d.items.filter(i => i.n)).sort((a, b) => b.m - a.m);
+    const li = i => '<li>' + esc(i.text) + ' <b>' + f2(i.m) + '</b></li>', ul = '<ul style="margin:4px 0 0;padding-left:20px">';
+    h += '<div class="card"><h3>ความพึงพอใจรายด้าน (เต็ม 5)</h3>' + oneBars(D1.map(d => [d.name, d.m])) + '</div>';
+    if (items.length > 5) h += '<div class="card"><h3>จุดเด่นและจุดที่ควรปรับปรุง</h3><b style="font-family:var(--font-head)">ได้คะแนนสูงสุด</b>' + ul + items.slice(0, 3).map(li).join('') + '</ul><b style="font-family:var(--font-head);display:block;margin-top:10px">ได้คะแนนต่ำสุด</b>' + ul + items.slice(-3).reverse().map(li).join('') + '</ul></div>';
+    if (!saG && M.groups.length > 1) h += '<div class="card"><h3>เปรียบเทียบรายกลุ่มอาชีพ</h3>' + oneBars(M.groups.filter(g => g.n).map(g => [g.name + ' (' + g.n + '/' + g.N + ' คน)', g.m])) + '</div>';
+    h += '<div class="card"><h3>ผลรายข้อ</h3><div class="tbl-wrap"><table class="tb sv"><thead><tr><th>ข้อคำถาม</th><th>n</th><th>x̄</th><th>SD</th><th>ระดับ</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody>' +
+      D1.map(d => '<tr class="sub"><td>' + esc(d.name) + '</td><td>' + d.n + '</td><td>' + f2(d.m) + '</td><td>' + f2(d.sd) + '</td><td>' + d.level + '</td><td colspan="5"></td></tr>' + d.items.map(i => '<tr><td>' + esc(i.code + ' ' + i.text) + '</td><td>' + i.n + '</td><td>' + f2(i.m) + '</td><td>' + f2(i.sd) + '</td><td>' + (i.n ? i.level : '-') + '</td>' + i.dist.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('')).join('') +
+      '</tbody></table></div><p class="small muted" style="margin:8px 0 0">คอลัมน์ 5–1 คือจำนวนคนที่ให้คะแนนนั้น · ระดับ: 4.21–5.00 มากที่สุด · 3.41–4.20 มาก · 2.61–3.40 ปานกลาง · 1.81–2.60 น้อย · 1.00–1.80 น้อยที่สุด' + (M.alpha ? ' · ความเชื่อมั่น (แอลฟาของครอนบาค) ' + f2(M.alpha.a) : '') + '</p></div>';
+    if (M.profile.length) h += '<div class="card"><h3>ข้อมูลผู้ตอบ</h3>' + M.profile.map(p => '<div class="chq"><b>' + esc(p.text) + '</b><div class="chips">' + p.opts.map(x => '<span class="pill">' + esc(x.l) + ' <b>' + x.c + '</b> (' + Math.round(x.c / p.n * 100) + '%)</span>').join('') + '</div></div>').join('') + '</div>';
+    const cm = M.comments.filter(c => c.list.length);
+    if (cm.length) h += '<div class="card"><h3>ข้อเสนอแนะ</h3>' + cm.map(c => '<details class="raw"><summary>' + esc(c.text) + ' (' + c.list.length + ')</summary>' + c.list.map(x => '<p class="small" style="margin:6px 0;border-left:3px solid var(--line);padding-left:8px">' + esc(x) + '</p>').join('') + '</details>').join('') + '</div>';
+    return h;
+  };
+  function satPeople() {
+    const list = D.members.filter(m => (!saG || m.groupId === saG) && (truthy(m.active) || respOf(m.id, 'sat'))).sort((a, b) => String(a.memberNo).localeCompare(String(b.memberNo), 'th', { numeric: true }));
+    return '<p class="small muted" style="margin:0 0 8px">แตะปุ่มเพื่อบันทึกหรือแก้ไขคำตอบแทนสมาชิก (เช่น จากแบบประเมินกระดาษ)</p><input class="search" id="saq" placeholder="ค้นหารหัส / ชื่อสมาชิก" style="margin-bottom:10px"><div class="list" id="sal">' +
+      list.map(m => { const r = respOf(m.id, 'sat'); return '<div class="li" data-s="' + esc((m.memberNo + ' ' + m.name).toLowerCase()) + '" style="grid-template-columns:1fr auto"><div style="min-width:0"><div class="t">' + esc(m.name) + '</div><div class="s">' + esc(m.memberNo) + ' · ' + esc(groupName(m.groupId)) + '</div></div><button class="pill ' + (r ? 'ok' : 'warn') + '" data-go="sform" data-arg="' + esc(m.id + '|sat') + '" style="cursor:pointer">' + (r ? '✓ ' + thDate(r.date) : 'บันทึก') + '</button></div>'; }).join('') + '</div>';
+  }
+  const JS_P = {};
+  function loadJs(src) { return JS_P[src] || (JS_P[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete JS_P[src]; s.remove(); rej(new Error('โหลดตัวสร้างไฟล์ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่')); }; document.head.appendChild(s); })); }
+  function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  /** ในแอป Android แบบไฟล์ติดตั้ง (WebView) บันทึกไฟล์ไม่ได้ จึงบอกให้เปิดผ่านเบราว์เซอร์ */
+  const noFile = () => /; wv\)/.test(navigator.userAgent) && (toast('ในแอปนี้บันทึกไฟล์ไม่ได้ ให้เปิดเว็บใน Chrome แล้วสร้างรายงานอีกครั้ง', 'err'), true);
+  function reportSheet() {
+    let old = {}; try { old = JSON.parse(localStorage.getItem('ss_rep') || '{}'); } catch (e) { }
+    const sh = openSheet('สร้างไฟล์รายงาน', '<p class="small muted">' + (saG ? 'เฉพาะ' + esc(groupName(saG)) : 'รวมทุกกลุ่มอาชีพ') + ' · ใช้ผลประเมินล่าสุดในระบบ ไม่มีชื่อสมาชิกในไฟล์</p>' +
+      '<label class="fld"><span>หน่วยงาน / โครงการ</span><input name="org" value="' + esc(old.org || CFG.org || '') + '"></label><label class="fld"><span>ผู้จัดทำรายงาน</span><input name="by" value="' + esc(old.by || '') + '" placeholder="ชื่อ-นามสกุล ตำแหน่ง"></label>' +
+      '<div style="display:grid;gap:8px"><button class="btn" data-rep="word">📄 รายงาน Word (.docx)</button><button class="btn ghost" data-rep="pdf">🖨 พิมพ์ / บันทึกเป็น PDF</button><button class="btn ghost" data-rep="xlsx">📊 ตารางผล Excel (.xlsx)</button></div>');
+    $$('[data-rep]', sh).forEach(b => b.onclick = async () => {
+      if (noFile()) return;
+      const kind = b.getAttribute('data-rep'), d = formData(sh, ['org', 'by']), html = b.innerHTML; try { localStorage.setItem('ss_rep', JSON.stringify(d)); } catch (e) { }
+      b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังสร้างไฟล์';
+      try {
+        await loadJs('/app/report.js');
+        const M = satModel(saG), R = SatReport.build(M, { org: d.org, by: d.by, date: thDate(today()) }), name = 'รายงานความพึงพอใจต่อระบบ' + (saG ? ' ' + groupName(saG).replace(/[^ก-๙a-zA-Z0-9 _-]/g, '') : '') + ' ' + today();
+        if (kind === 'word') { await loadJs('/vendor/docx-9.6.1.js'); saveBlob(await SatReport.word(R), name + '.docx'); }
+        else if (kind === 'xlsx') saveBlob(SatReport.excel(await loadXlsx(), M, R), name + '.xlsx');
+        else {
+          await document.fonts.load('16px Sarabun', 'กข'); let el = $('#rp'); if (!el) { el = document.createElement('div'); el.id = 'rp'; document.body.appendChild(el); }
+          el.innerHTML = SatReport.html(R); await Promise.all($$('img', el).map(i => i.decode().catch(() => { })));
+          const tt = document.title; document.title = name; document.body.classList.add('rp'); window.addEventListener('afterprint', () => { document.body.classList.remove('rp'); document.title = tt; }, { once: true }); closeSheet(); window.print();
+        }
+        if (kind !== 'pdf') { closeSheet(); toast('สร้างไฟล์แล้ว ดูในโฟลเดอร์ดาวน์โหลด', 'ok'); }
+      } catch (e) { toast(e.message || 'สร้างไฟล์ไม่สำเร็จ', 'err'); }
+      b.disabled = false; b.innerHTML = html;
+    });
+  }
+  BIND.satdash = function (v) {
+    $$('[data-sat]', v).forEach(b => b.onclick = () => { saTab = b.getAttribute('data-sat'); render(); });
+    $('#sag').onchange = function () { saG = this.value; render(); };
+    $('#saRep').onclick = reportSheet;
+    $('#saForm').onclick = async function () {
+      if (noFile()) return; const b = this, html = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+      try { await loadJs('/app/report.js'); await loadJs('/vendor/docx-9.6.1.js'); saveBlob(await SatReport.form(CFG.appName, CFG.org || '', sections(qFor('sat')).map(s => ({ name: s.name, qs: s.qs.map(q => ({ code: q.code, text: q.text, type: q.type, opts: qOpts(q) })) }))), 'แบบประเมินความพึงพอใจต่อระบบ.docx'); toast('สร้างแบบประเมินกระดาษแล้ว ดูในโฟลเดอร์ดาวน์โหลด', 'ok'); } catch (e) { toast(e.message, 'err'); }
+      b.disabled = false; b.innerHTML = html;
+    };
+    const s = $('#saq'); if (s) s.oninput = () => { const q = s.value.trim().toLowerCase(); $$('#sal .li', v).forEach(x => { x.hidden = !!q && x.getAttribute('data-s').indexOf(q) === -1; }); };
+  };
+
+
   /* ================= ผู้ดูแล: จัดการข้อคำถาม ================= */
   VIEWS.squestions = function () {
     const o = SV().open, qs = SV().questions.slice().sort((a, b) => num(a.order) - num(b.order));
     const nResp = SV().responses.length;
     return '<div class="card"><h3>⚙️ การรับแบบสอบถาม</h3><label class="fld"><span>ชื่อแบบสอบถาม</span><input id="svTitle" value="' + esc(o.title) + '"></label>' +
       '<label class="switch"><input type="checkbox" id="svPre"' + (o.pre ? ' checked' : '') + '> 🅰️ เปิดให้สมาชิกตอบแบบสอบถาม “ก่อน”</label>' +
-      '<label class="switch"><input type="checkbox" id="svPost"' + (o.post ? ' checked' : '') + '> 🅱️ เปิดให้สมาชิกตอบแบบสอบถาม “หลัง”</label><button class="btn sm" id="svSet">💾 บันทึกการตั้งค่า</button></div>' +
+      '<label class="switch"><input type="checkbox" id="svPost"' + (o.post ? ' checked' : '') + '> 🅱️ เปิดให้สมาชิกตอบแบบสอบถาม “หลัง”</label>' +
+      '<label class="switch"><input type="checkbox" id="svSat"' + (o.sat ? ' checked' : '') + '> ⭐ เปิดให้สมาชิกตอบแบบประเมินความพึงพอใจต่อระบบ</label><button class="btn sm" id="svSet">💾 บันทึกการตั้งค่า</button></div>' +
       (nResp ? '<div class="card small" style="background:var(--warn-soft);border-color:transparent">⚠️ มีผู้ตอบแล้ว ' + nResp + ' ชุด — แก้ถ้อยคำได้ แต่ <b>ไม่ควรเปลี่ยนชนิดหรือตัวเลือก</b> ของข้อที่มีคนตอบแล้ว ถ้าไม่ใช้ข้อใดแล้วให้ “ปิดใช้งาน” แทนการลบ (คำตอบเดิมจะยังอยู่)</div>' : '') +
       '<div class="row between" style="margin:4px 0 10px"><b style="font-family:var(--font-head)">ข้อคำถามทั้งหมด ' + qs.length + ' ข้อ</b><button class="btn" id="sqAdd">＋ เพิ่มข้อคำถาม</button></div>' +
       sections(qs).map(s => '<div class="list"><div class="li" style="grid-template-columns:1fr;background:var(--surface-2)"><div class="t">' + esc(s.name) + ' <span class="muted small">(' + s.qs.length + ')</span></div></div>' +
@@ -1610,7 +1726,7 @@ var CFG = window.SRA_CFG;
       (qs.length ? '' : '<div class="card empty">ยังไม่มีข้อคำถาม</div>');
   };
   BIND.squestions = function (v) {
-    $('#svSet').onclick = function () { saveBtn(this, mutate('surveySettings', { title: $('#svTitle').value, pre: $('#svPre').checked, post: $('#svPost').checked }), () => toast('บันทึกการตั้งค่าแล้ว', 'ok')); };
+    $('#svSet').onclick = function () { saveBtn(this, mutate('surveySettings', { title: $('#svTitle').value, pre: $('#svPre').checked, post: $('#svPost').checked, sat: $('#svSat').checked }), () => toast('บันทึกการตั้งค่าแล้ว', 'ok')); };
     $('#sqAdd').onclick = () => questionForm(null);
     v.addEventListener('click', e => {
       const ed = e.target.closest('[data-sqe]'); if (ed) { questionForm(ed.getAttribute('data-sqe')); return; }
@@ -1632,7 +1748,7 @@ var CFG = window.SRA_CFG;
       '<label class="fld"><span>ข้อคำถาม *</span><textarea name="text" rows="2">' + esc(q.text || '') + '</textarea></label>' +
       '<div id="optBox"><label class="fld"><span id="optLb">ตัวเลือก (บรรทัดละ 1 ตัวเลือก)</span><textarea name="options" rows="5">' + esc(q.options || '') + '</textarea></label>' +
       '<div id="preBox" class="chips" style="margin:-6px 0 12px"><span class="small muted">ชุดสำเร็จรูป:</span>' + [['freq', 'ความถี่'], ['know', 'ระดับความรู้'], ['sat', 'ความพึงพอใจ'], ['agree', 'ความเห็นด้วย']].map(p => '<button type="button" class="pill" data-pre="' + p[0] + '" style="cursor:pointer">' + p[1] + '</button>').join('') + '</div></div>' +
-      '<span class="small" style="font-family:var(--font-head)">ถามในแบบสอบถาม</span>' + segHtml('stages', q.stages || 'both', [['both', 'ก่อน + หลัง'], ['pre', 'ก่อนเท่านั้น'], ['post', 'หลังเท่านั้น']]) +
+      '<span class="small" style="font-family:var(--font-head)">ถามในแบบสอบถาม</span>' + segHtml('stages', q.stages || 'both', [['both', 'ก่อน + หลัง'], ['pre', 'ก่อนเท่านั้น'], ['post', 'หลังเท่านั้น'], ['sat', 'ประเมินระบบ']]) +
       '<label class="switch"><input type="checkbox" name="required"' + (truthy(q.required) ? ' checked' : '') + '> ต้องตอบ (บังคับ)</label>' +
       '<label class="switch"><input type="checkbox" name="active"' + (qActive(q) ? ' checked' : '') + '> เปิดใช้งาน</label>',
       (id ? '<button class="btn ghost" id="sqDel" style="flex:0 0 auto">🗑</button>' : '<button class="btn ghost" data-close>ยกเลิก</button>') + '<button class="btn" id="sqOk">💾 บันทึก</button>');
