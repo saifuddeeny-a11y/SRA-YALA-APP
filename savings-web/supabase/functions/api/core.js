@@ -20,7 +20,7 @@ function publicInfo() {
 /** ค่าเริ่มต้น คลังคำตอบ และข้อคำถาม (ใส่เฉพาะเมื่อยังว่าง) */
 function seedDefaults() {
   if (!readTable_('Settings').length) {
-    [['appName', APP_NAME], ['org', 'โครงการส่งเสริมการออมกลุ่มอาชีพ'], ['botName', 'น้องออม'], ['aiEnabled', 'TRUE'], ['aiModel', 'gpt-4o-mini'], ['chatDailyLimit', '30']].forEach(function (kv) { setSetting_(kv[0], kv[1]); });
+    [['appName', APP_NAME], ['org', 'โครงการส่งเสริมการออมกลุ่มอาชีพ'], ['botName', 'น้องออม'], ['aiEnabled', 'TRUE'], ['chatDailyLimit', '30']].forEach(function (kv) { setSetting_(kv[0], kv[1]); });
   }
   seedFaq_(); seedSurvey_();
   return true;

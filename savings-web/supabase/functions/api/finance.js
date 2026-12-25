@@ -1,5 +1,6 @@
 import { ACCOUNTS, CacheService, SESSION_TTL, DB_URL_, DEBT_KINDS, LEDGER_CATS, PropertiesService, Utilities, accountLabels_, accountOf_, checkHash_, deleteRow_, getRow_, getSettings_, hashPassword_, insertRow_, isTrue_, money_, newId_, normDate_, nowIso_, num_, publicConfig_, readTable_, requireSession_, setSetting_, text_, todayIso_, updateRow_, withLock_ } from './base.js';
 import { deleteSurveyResponseCheck_, saveSurveyQuestion_, saveSurveyResponse_, surveyData_ } from './survey.js';
+import { aiModel_ } from './chat.js';
 
 /**
  * ============================================================
@@ -425,19 +426,21 @@ function changeSecret(token, oldValue, newValue) {
 
 /**
  * บันทึกการตั้งค่า (admin)
- * openaiKey: เก็บใน Script Properties (ไม่อยู่ในชีต และไม่ส่งกลับมาที่หน้าเว็บ) — ส่ง '-' เพื่อลบคีย์
+ * openaiKey: คีย์ Google AI Studio หรือ OpenAI เก็บใน Script Properties (ไม่อยู่ในชีต และไม่ส่งกลับมาที่หน้าเว็บ) — ส่ง '-' เพื่อลบคีย์
  */
 function saveSettings(token, obj) {
   requireSession_(token, ['admin']);
   obj = obj || {};
-  var allowed = ['appName', 'org', 'phone', 'botName', 'aiEnabled', 'aiModel', 'chatDailyLimit', 'botExtra', 'themeColor', 'acc_savings', 'acc_hajj'];
+  var allowed = ['appName', 'org', 'phone', 'botName', 'aiEnabled', 'aiModel', 'chatDailyLimit', 'botExtra', 'aiShareData', 'themeColor', 'acc_savings', 'acc_hajj'];
   withLock_(function () {
     allowed.forEach(function (k) { if (obj[k] !== undefined) setSetting_(k, text_(obj[k], k === 'botExtra' ? 3000 : 200)); });
+    var props = PropertiesService.getScriptProperties();
     if (obj.openaiKey) {
-      var props = PropertiesService.getScriptProperties();
       if (obj.openaiKey === '-') props.deleteProperty('OPENAI_API_KEY');
       else props.setProperty('OPENAI_API_KEY', String(obj.openaiKey).trim());
     }
+    var key = props.getProperty('OPENAI_API_KEY');
+    if (key) setSetting_('aiModel', aiModel_(key, getSettings_().aiModel));
   });
   return getAll(token);
 }

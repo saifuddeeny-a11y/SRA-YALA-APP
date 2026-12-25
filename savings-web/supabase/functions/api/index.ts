@@ -154,7 +154,7 @@ async function handle(fn: string, args: any[]): Promise<unknown> {
   }
   if (fn === 'importReadSheet') return await fetchSheet(await run(token, ['Users'], false, (a) => a.importSheetId(token, args[1])) as string);
   if (fn === 'publicInfo' && !seeded) {
-    const [{ n }] = await sql`select count(*)::int as n from public.app_settings`;
+    const [{ n }] = await sql`select count(*)::int as n from public.app_settings where key = 'faqVersion' and value = '2'`;
     if (!n) await run('', ['Settings', 'FAQ', 'SurveyQuestions'], true, (a) => a.seedDefaults());
     seeded = true;
     sql`delete from public.app_cache where expires_at < now()`.catch(() => {});
@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
     return reply({ ok: true, result: await handle(String(b.fn || ''), Array.isArray(b.args) ? b.args.slice(0, 5) : []) });
   } catch (e) {
     // ข้อความจากกติกาของระบบเป็น Error ธรรมดา — ข้อผิดพลาดอื่นไม่ส่งรายละเอียดออกไป
-    const known = e instanceof Error && e.constructor === Error && /[ก-๙]|^AUTH:|^OpenAI/.test(e.message);
+    const known = e instanceof Error && e.constructor === Error && /[ก-๙]|^AUTH:|^AI:/.test(e.message);
     if (!known) console.error(e);
     return reply({ ok: false, error: known ? (e as Error).message : 'ระบบขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้ง' });
   }

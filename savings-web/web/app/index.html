@@ -193,6 +193,7 @@
   .bubble.u { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 6px; }
   .bubble.b { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 6px; }
   .bubble .src { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .chat > * { scroll-margin: 86px 0 176px; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; }
   .chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 13px; font-size: 14px; cursor: pointer; font-family: var(--font-head); color: var(--brand-ink); }
   .chip:hover { border-color: var(--brand); }
@@ -921,41 +922,57 @@ var CFG = window.SRA_CFG;
   }
 
   /* ================= แชตบอต ================= */
-  const SUGGEST = ['เริ่มออมเงินยังไงดี', 'มีหนี้หลายก้อน ควรจ่ายอันไหนก่อน', 'หนี้นอกระบบ ทำอย่างไรดี', 'ควรมีเงินฉุกเฉินเท่าไร', 'ออมเพื่อไปฮัจย์', 'ลดรายจ่ายอย่างไรได้บ้าง'];
+  const TOPICS = [
+    ['ออมเงิน', ['เริ่มออมเงินยังไงดี', 'ควรมีเงินฉุกเฉินเท่าไร', 'คำนวณเงินออมให้ถึงเป้าหมายอย่างไร', 'กอช. กองทุนการออมแห่งชาติคืออะไร']],
+    ['ใช้จ่าย', ['แบ่งเงินใช้แต่ละเดือนอย่างไรดี', 'รายได้ไม่แน่นอน จัดการเงินอย่างไร', 'ลดรายจ่ายอย่างไรได้บ้าง', 'เก็บเงินให้ลูกเรียนอย่างไร']],
+    ['หนี้และเงินกู้', ['มีหนี้หลายก้อน ควรจ่ายอันไหนก่อน', 'หนี้นอกระบบ ทำอย่างไรดี', 'อยากกู้เงิน กู้ที่ไหนปลอดภัย', 'ดอกเบี้ยคงที่กับลดต้นลดดอกต่างกันอย่างไร']],
+    ['ค้าขายและกลุ่ม', ['ตั้งราคาขายสินค้าอย่างไรให้มีกำไร', 'ทำบัญชีกลุ่มอาชีพอย่างไรให้โปร่งใส', 'หารายได้เสริมอย่างไร', 'ต้องเสียภาษีหรือยื่นภาษีไหม']],
+    ['สิทธิและประกัน', ['มีสวัสดิการรัฐอะไรช่วยได้บ้าง', 'ประกันสังคมมาตรา 40 สำหรับอาชีพอิสระ', 'ควรทำประกันชีวิตหรือประกันสุขภาพไหม', 'เตรียมเงินไว้ใช้ตอนแก่อย่างไร']],
+    ['ระวังภัย', ['ถูกหลอกโอนเงิน ต้องทำอย่างไร', 'แอปเงินกู้ออนไลน์เชื่อถือได้ไหม', 'โอนเงินผ่านมือถือให้ปลอดภัยอย่างไร', 'ถูกชวนลงทุนผลตอบแทนสูง ควรทำไหม']],
+    ['ศาสนากับเงิน', ['ออมเพื่อไปฮัจย์หรืออุมเราะห์', 'ดอกเบี้ยกับหลักศาสนาอิสลาม', 'ซะกาตเงินออมคิดอย่างไร']]
+  ];
+  let TOPIC = 0;
+  const topicChips = () => TOPICS[TOPIC][1].map(s => '<button class="chip" type="button">' + esc(s) + '</button>').join('');
   VIEWS.chat = function () {
     const bot = CFG.botName || 'น้องออม';
-    return '<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:34px">🤖</div><div><b style="font-family:var(--font-head)">' + esc(bot) + ' · ผู้ช่วยการเงิน</b><div class="small muted">ถามเรื่องการออม การจัดการหนี้ และบัญชีครัวเรือนได้ตลอด 24 ชม. · ห้ามพิมพ์รหัสผ่าน หรือเลขบัญชี</div></div></div>' +
-      '<div class="chat" id="chatBox">' + (HIST.length ? '' : '<div class="bubble b">อัสสลามุอะลัยกุม สวัสดีค่ะ 😊 ' + esc(bot) + ' ยินดีช่วยเรื่องการออมและการแก้หนี้ค่ะ เลือกคำถามด้านล่าง หรือพิมพ์ถามได้เลย</div>') +
+    return '<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:34px">🤖</div><div><b style="font-family:var(--font-head)">' + esc(bot) + ' · ผู้ช่วยการเงิน</b><div class="small muted">ถามเรื่องเงินได้ทุกเรื่อง ตลอด 24 ชม. · อย่าพิมพ์ชื่อ รหัสผ่าน เลขบัตร หรือเลขบัญชี</div></div></div>' +
+      '<div class="chat" id="chatBox">' + (HIST.length ? '' : '<div class="bubble b">อัสสลามุอะลัยกุม สวัสดีค่ะ 😊 ' + esc(bot) + ' ยินดีตอบทุกเรื่องเกี่ยวกับเงินค่ะ เลือกหัวข้อด้านล่าง หรือพิมพ์ถามได้เลย</div>') +
       HIST.map(bubble).join('') + '</div>' +
-      '<div class="chips" id="chips" style="margin:12px 0">' + SUGGEST.map(s => '<button class="chip">' + esc(s) + '</button>').join('') + '</div>' +
+      '<label class="fld" style="margin:12px 0 8px"><span>เลือกหัวข้อ</span><select id="topic">' + TOPICS.map((x, i) => '<option value="' + i + '"' + (i === TOPIC ? ' selected' : '') + '>' + esc(x[0]) + '</option>').join('') + '</select></label>' +
+      '<div class="chips" id="chips" style="margin:0 0 12px">' + topicChips() + '</div>' +
       '<form class="composer" id="chatF"><textarea id="chatIn" rows="1" maxlength="1000" placeholder="พิมพ์คำถาม..." aria-label="คำถาม"></textarea><button class="btn" id="chatGo" aria-label="ส่ง">ส่ง</button></form>' +
       (HIST.length ? '<p style="text-align:center"><button class="btn sm ghost" id="chatClr">เริ่มบทสนทนาใหม่</button></p>' : '') +
-      '<p class="hint" style="text-align:center">คำตอบเป็นคำแนะนำทั่วไป ไม่ใช่คำปรึกษาทางกฎหมาย ตรวจสอบกับเจ้าหน้าที่ก่อนตัดสินใจเรื่องสำคัญ</p>';
+      '<p class="hint" style="text-align:center">คำตอบเป็นคำแนะนำทั่วไปและอาจผิดพลาดได้ คำถามอาจถูกส่งให้ผู้ให้บริการ AI ภายนอก ตรวจสอบกับเจ้าหน้าที่ก่อนตัดสินใจเรื่องสำคัญ</p>';
   };
   function bubble(h) {
     const src = h.source === 'ai' ? '🤖 ตอบโดย AI' : h.source === 'faq' ? '📚 จากคลังคำตอบ' : h.source === 'help' ? 'ℹ️ ระบบ' : '';
-    return '<div class="bubble ' + (h.role === 'user' ? 'u' : 'b') + '">' + esc(h.content) + (h.role !== 'user' && src ? '<span class="src">' + src + '</span>' : '') + '</div>';
+    return '<div class="bubble ' + (h.role === 'user' ? 'u' : 'b') + '">' + esc(h.content) + (h.role !== 'user' && src ? '<span class="src">' + src + '</span>' : '') + '</div>' +
+      (h.role !== 'user' && h.suggest && h.suggest.length ? '<div class="chips more"><span class="small muted" style="flex-basis:100%">ถามต่อได้</span>' + h.suggest.map(s => '<button class="chip" type="button">' + esc(s) + '</button>').join('') + '</div>' : '');
   }
   BIND.chat = function () {
     const box = $('#chatBox'), inp = $('#chatIn');
     const scroll = () => { const last = box.lastElementChild; if (last) last.scrollIntoView({ block: 'end', behavior: 'smooth' }); };
     const send = q => {
       q = String(q || '').trim(); if (!q) return;
+      box.querySelectorAll('.more').forEach(x => x.remove()); HIST.forEach(h => { delete h.suggest; });
       HIST.push({ role: 'user', content: q }); chatlogFresh = false;
       box.insertAdjacentHTML('beforeend', bubble(HIST[HIST.length - 1]) + '<div class="bubble b" id="typing"><span class="spin"></span> กำลังพิมพ์...</div>');
       inp.value = ''; $('#chatGo').disabled = true; scroll();
       api('chatAsk', HIST.slice(-12).map(h => ({ role: h.role, content: h.content }))).then(r => {
-        HIST.push({ role: 'assistant', content: r.answer, source: r.source });
+        HIST.push({ role: 'assistant', content: r.answer, source: r.source, suggest: r.suggest });
       }).catch(e => { HIST.push({ role: 'assistant', content: 'ขออภัยค่ะ ระบบขัดข้อง: ' + e.message, source: 'help' }); }).then(() => {
         try { sessionStorage.setItem('ss_chat', JSON.stringify(HIST.slice(-40))); } catch (e) { }
         const t = $('#typing'); if (t) t.remove();
         if (VIEW !== 'chat') return;
-        box.insertAdjacentHTML('beforeend', bubble(HIST[HIST.length - 1])); $('#chatGo').disabled = false; scroll();
+        box.insertAdjacentHTML('beforeend', bubble(HIST[HIST.length - 1])); $('#chatGo').disabled = false;
+        const mine = box.querySelectorAll('.bubble.u'); mine[mine.length - 1].scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
     };
     $('#chatF').addEventListener('submit', e => { e.preventDefault(); send(inp.value); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); send(inp.value); } });
-    $('#chips').onclick = e => { const c = e.target.closest('.chip'); if (c) send(c.textContent); };
+    const pick = e => { const c = e.target.closest('.chip'); if (c && !$('#chatGo').disabled) send(c.textContent); };
+    $('#chips').onclick = pick; box.addEventListener('click', pick);
+    $('#topic').onchange = e => { TOPIC = Number(e.target.value) || 0; $('#chips').innerHTML = topicChips(); };
     const clr = $('#chatClr'); if (clr) clr.onclick = () => { HIST = []; try { sessionStorage.removeItem('ss_chat'); } catch (e) { } render(); };
     if (HIST.length) scroll();
   };
@@ -1111,15 +1128,16 @@ var CFG = window.SRA_CFG;
       '<div class="grid2"><label class="fld"><span>ชื่อบัญชีที่ 1</span><input name="acc_savings" value="' + esc(s.acc_savings || '') + '" placeholder="เงินออมรายเดือน"></label><label class="fld"><span>ชื่อบัญชีที่ 2</span><input name="acc_hajj" value="' + esc(s.acc_hajj || '') + '" placeholder="บัญชีอัลฮัจย์-อุมเราะห์"></label></div>' +
       '<h3 style="margin-top:18px">🤖 แชตบอต</h3><label class="fld"><span>ชื่อแชตบอต</span><input name="botName" value="' + esc(s.botName || '') + '"></label>' +
       '<label class="switch"><input type="checkbox" name="aiEnabled"' + (s.aiEnabled !== 'FALSE' ? ' checked' : '') + '> ใช้ AI ตอบ (ถ้าไม่มีคีย์ หรือปิด จะตอบจากคลังคำตอบ)</label>' +
-      '<div class="msg ' + (D.aiKeySet ? 'ok' : 'info') + '">' + (D.aiKeySet ? '✓ ตั้งคีย์ OpenAI แล้ว (เก็บฝั่งเซิร์ฟเวอร์ ไม่แสดงที่หน้าเว็บ)' : 'ยังไม่ได้ตั้งคีย์ OpenAI — แชตบอตจะตอบจากคลังคำตอบ') + '</div>' +
-      '<label class="fld"><span>' + (D.aiKeySet ? 'เปลี่ยนคีย์ OpenAI (เว้นว่าง = ไม่เปลี่ยน, พิมพ์ - เพื่อลบ)' : 'คีย์ OpenAI API') + '</span><input name="openaiKey" type="password" autocomplete="off" placeholder="sk-..."><span class="hint">สร้างที่ platform.openai.com › API keys · มีค่าใช้จ่ายตามการใช้งาน ตั้งวงเงินที่บัญชี OpenAI ด้วย</span></label>' +
-      '<div class="grid2"><label class="fld"><span>รุ่น AI</span><input name="aiModel" value="' + esc(s.aiModel || 'gpt-4o-mini') + '"></label><label class="fld"><span>จำนวนคำถาม AI ต่อคนต่อวัน</span><input name="chatDailyLimit" type="number" value="' + esc(s.chatDailyLimit || '30') + '"></label></div>' +
+      '<div class="msg ' + (D.aiKeySet ? 'ok' : 'info') + '">' + (D.aiKeySet ? '✓ ตั้งคีย์ AI แล้ว (เก็บฝั่งเซิร์ฟเวอร์ ไม่แสดงที่หน้าเว็บ)' : 'ยังไม่ได้ตั้งคีย์ AI — ตอนนี้ตอบจากคลังคำตอบเท่านั้น ใส่คีย์ด้านล่างเพื่อให้ AI ตอบคำถามการเงินได้ทุกเรื่อง') + '</div>' +
+      '<label class="fld"><span>' + (D.aiKeySet ? 'เปลี่ยนคีย์ AI (เว้นว่าง = ไม่เปลี่ยน, พิมพ์ - เพื่อลบ)' : 'คีย์ AI (Google AI Studio หรือ OpenAI)') + '</span><input name="openaiKey" type="password" autocomplete="off" placeholder="วางคีย์ที่นี่"><span class="hint">สร้างคีย์ Google ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> หรือใช้คีย์ OpenAI ก็ได้ ระบบเลือกรุ่น AI ให้เอง · แบบฟรีของ Google อาจนำข้อความไปพัฒนาบริการ ถ้าไม่ต้องการ ให้เปิดการชำระเงินในบัญชี Google (มีค่าใช้จ่ายตามการใช้งาน)</span></label>' +
+      '<div class="grid2"><label class="fld"><span>รุ่น AI</span><input name="aiModel" value="' + esc(D.aiKeySet ? s.aiModel || '' : '') + '" placeholder="เลือกให้อัตโนมัติ"></label><label class="fld"><span>จำนวนคำถาม AI ต่อคนต่อวัน</span><input name="chatDailyLimit" type="number" value="' + esc(s.chatDailyLimit || '30') + '"></label></div>' +
+      '<label class="switch"><input type="checkbox" name="aiShareData"' + (s.aiShareData === 'TRUE' ? ' checked' : '') + '> ส่งยอดเงินออม รายได้ และหนี้ของผู้ถามให้ AI (ไม่ส่งชื่อ) เพื่อให้คำแนะนำตรงกับแต่ละคน — ควรแจ้งสมาชิกก่อนเปิด และไม่ควรเปิดเมื่อใช้คีย์ Google แบบฟรี</label>' +
       '<label class="fld"><span>ข้อมูลเพิ่มเติมให้แชตบอตรู้ (เช่น วันฝากเงินของกลุ่ม ระเบียบกลุ่ม)</span><textarea name="botExtra" rows="4">' + esc(s.botExtra || '') + '</textarea></label>' +
       '<div class="row"><button class="btn" type="submit">💾 บันทึก</button>' + (D.aiKeySet ? '<button class="btn ghost" type="button" id="aiTest">ทดสอบ AI</button>' : '') + '</div></form>';
   };
   BIND.settings = function () {
     $('#sf').addEventListener('submit', e => { e.preventDefault(); const f = e.target, b = f.querySelector('button[type=submit]');
-      const d = formData(f, ['appName', 'org', 'phone', 'acc_savings', 'acc_hajj', 'botName', 'aiEnabled', 'openaiKey', 'aiModel', 'chatDailyLimit', 'botExtra']);
+      const d = formData(f, ['appName', 'org', 'phone', 'acc_savings', 'acc_hajj', 'botName', 'aiEnabled', 'aiShareData', 'openaiKey', 'aiModel', 'chatDailyLimit', 'botExtra']);
       saveBtn(b, mutate('saveSettings', d), () => toast('บันทึกการตั้งค่าแล้ว', 'ok')); });
     const t = $('#aiTest'); if (t) t.onclick = function () { const b = this; b.disabled = true; b.innerHTML = '<span class="spin"></span>'; api('chatTestAI').then(r => toast(r, 'ok')).catch(e => toast(e.message, 'err')).then(() => { b.disabled = false; b.textContent = 'ทดสอบ AI'; }); };
   };
