@@ -1,4 +1,4 @@
-import { ACCOUNTS, Utilities, appendRows_, deleteRow_, fill_, hashPassword_, newId_, nowIso_, num_, readTable_, requireSession_, setSetting_, text_, updateRow_, withLock_ } from './base.js';
+import { ACCOUNTS, Utilities, appendRows_, deleteRow_, fill_, hashPassword_, newId_, nowIso_, num_, readTable_, requireSession_, setSetting_, text_, updateRow_, withLock_, nextMemberNo_ } from './base.js';
 import { getAll } from './finance.js';
 
 /**
@@ -68,17 +68,14 @@ function applyImport_(s, p, dry) {
     var k = normName_(m.name);
     byName[k] = byName[k] ? 'DUP' : m;
   });
-  var maxNo = 0, prefix = 'M', width = 3;
-  members.forEach(function (m) { var x = /^([A-Za-zก-๙]*)(\d+)$/.exec(String(m.memberNo)); if (x && Number(x[2]) >= maxNo) { maxNo = Number(x[2]); prefix = x[1] || 'M'; width = Math.max(3, x[2].length); } });
   var newMembers = [], seenMember = {};
   var pinSalt = p.defaultPin ? Utilities.getUuid() : '', pinHash = p.defaultPin && !dry ? hashPassword_(String(p.defaultPin), pinSalt) : '';
   var memberFor = function (row, g) {
     var k = normName_(row.name);
     var m = byNameGroup[k + '|' + g.id] || (byName[k] && byName[k] !== 'DUP' ? byName[k] : null);
     if (m) { if (!seenMember[m.id]) { seenMember[m.id] = 1; sum.membersMatched++; } return m; }
-    maxNo++;
-    var no = String(maxNo); while (no.length < width) no = '0' + no;
-    var rec = { id: newId_(), memberNo: prefix + no, name: text_(row.name, 150), phone: '', groupId: g.id, joinDate: '', occupation: '', income: '', expense: '', savingsGoal: '',
+    var no = nextMemberNo_(members.concat(newMembers), g.id);
+    var rec = { id: newId_(), memberNo: no, name: text_(row.name, 150), phone: '', groupId: g.id, joinDate: '', occupation: '', income: '', expense: '', savingsGoal: '',
       note: 'นำเข้าจากไฟล์', pinHash: '', salt: '', active: 'TRUE', lastLogin: '', createdAt: now, updatedAt: now };
     if (p.defaultPin) { rec.salt = pinSalt; rec.pinHash = pinHash; }
     rec = fill_('Members', rec);

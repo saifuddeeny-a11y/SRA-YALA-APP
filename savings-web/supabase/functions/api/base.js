@@ -180,10 +180,28 @@ function staffLogin(username, password) {
 function looseName_(s) { return String(s || '').toLowerCase().replace(/[\u0e47-\u0e4e\u200b-\u200d\s.]/g, ''); }
 function noTitle_(s) { return String(s || '').trim().replace(/^(นางสาว|น\s*\.\s*ส\s*\.?|นส\s*\.|นส\s|นาย|นาง)\s*/, ''); }
 
+/** ทำรหัสสมาชิกให้เทียบกันได้: A001 = a001 = A 1 = A-001 */
+function codeKey_(s) {
+  var x = /^([a-zก-ฮ]*)0*(\d+)$/.exec(String(s || '').toLowerCase().replace(/[\s.-]/g, ''));
+  return x ? x[1] + ':' + x[2] : '';
+}
+
+/** รหัสสมาชิกถัดไปของกลุ่ม: ใช้อักษรเดียวกับกลุ่ม กลุ่มใหม่ได้อักษรถัดไป (A, B, C …) */
+function nextMemberNo_(members, groupId) {
+  var max = 0, pre = '', top = 64;
+  members.forEach(function (m) {
+    var x = /^([A-Za-zก-ฮ]*)(\d+)$/.exec(String(m.memberNo)); if (!x) return;
+    if (/^[A-Z]$/.test(x[1])) top = Math.max(top, x[1].charCodeAt(0));
+    if (m.groupId === groupId && Number(x[2]) >= max) { max = Number(x[2]); pre = x[1]; }
+  });
+  if (!max) pre = top < 90 ? String.fromCharCode(top + 1) : 'Z' + groupId.substr(0, 3).toUpperCase() + '-';
+  return pre + ('00' + (max + 1)).slice(-Math.max(3, String(max + 1).length));
+}
+
 /** หาสมาชิกจากรหัสสมาชิก ชื่อ-นามสกุล หรือชื่อต้นอย่างเดียว (อาจได้หลายคนถ้าชื่อต้นซ้ำ) */
 function findMembers_(input) {
-  var all = readTable_('Members'), q = String(input).trim().toLowerCase();
-  var byNo = all.filter(function (x) { return String(x.memberNo).trim().toLowerCase() === q; });
+  var all = readTable_('Members'), q = String(input).trim().toLowerCase(), code = codeKey_(input);
+  var byNo = all.filter(function (x) { return String(x.memberNo).trim().toLowerCase() === q || (code && codeKey_(x.memberNo) === code); });
   if (byNo.length) return byNo;
   var keys = [looseName_(input), looseName_(noTitle_(input))];
   if (keys[1].length < 2) return [];
@@ -192,17 +210,17 @@ function findMembers_(input) {
   return all.filter(function (x) { return keys.indexOf(looseName_(noTitle_(x.name).split(/\s+/)[0])) !== -1; });
 }
 
-/** เข้าสู่ระบบสมาชิก (ชื่อ หรือรหัสสมาชิก + รหัสผ่าน) */
+/** เข้าสู่ระบบสมาชิก (รหัสสมาชิกหรือชื่อ + รหัสผ่าน) */
 function memberLogin(who, pin) {
   who = String(who || '').trim().substr(0, 150);
   pin = String(pin || '');
-  if (!who || !pin) throw new Error('กรุณากรอกชื่อ-นามสกุลและรหัสผ่าน');
+  if (!who || !pin) throw new Error('กรุณากรอกรหัสสมาชิกและรหัสผ่าน');
   var found = findMembers_(who);
   // นับครั้งที่กรอกผิดต่อคน ไม่ว่าจะพิมพ์ชื่อแบบใด
   var key = found.length === 1 ? 'm_' + found[0].id : 'n_' + looseName_(noTitle_(who)).replace(/[^a-z0-9ก-๙_-]/g, '').substr(0, 60);
   checkLockout_(key);
   var ok = found.filter(function (x) { return x.pinHash && checkHash_(pin, x.salt, x.pinHash); });
-  if (!ok.length) { recordFail_(key); throw new Error('ชื่อหรือรหัสผ่านไม่ถูกต้อง' + (/[ก-๙]/.test(who) ? '' : ' (เจ้าหน้าที่ให้เลือกแท็บ “เจ้าหน้าที่” ก่อน)')); }
+  if (!ok.length) { recordFail_(key); throw new Error('รหัสสมาชิกหรือรหัสผ่านไม่ถูกต้อง' + (/[ก-๙0-9]/.test(who) ? '' : ' (เจ้าหน้าที่ให้เลือกแท็บ “เจ้าหน้าที่” ก่อน)')); }
   if (found.length > 1) throw new Error('มีสมาชิกชื่อนี้หลายคน กรุณาพิมพ์นามสกุลด้วย');
   var m = ok[0];
   if (!isTrue_(m.active)) throw new Error('บัญชีนี้ถูกระงับ กรุณาติดต่อเจ้าหน้าที่กลุ่ม');
@@ -255,4 +273,4 @@ function normDate_(v) {
 
 function text_(v, max) { return String(v == null ? '' : v).trim().substr(0, max || 300); }
 
-export { ACCOUNTS, APP_NAME, Buffer_, CACHE, CACHE_OPS, CacheService, DB_URL_, DEBT_KINDS, LEDGER_CATS, PropertiesService, SCHEMA, SECRETS, SECRET_OPS, SESSION_TTL, T, Utilities, W, accountLabels_, accountOf_, appendRows_, bkkDate_, checkHash_, checkLockout_, copy_, deleteRow_, fill_, find_, getRow_, getSettings_, hashPassword_, insertRow_, isTrue_, logout, mark_, memberLogin, money_, newId_, newSession_, normDate_, nowIso_, num_, publicConfig_, readTable_, recordFail_, requireSession_, rows_, setSetting_, staffLogin, str_, text_, todayIso_, updateRow_, withLock_ };
+export { nextMemberNo_, ACCOUNTS, APP_NAME, Buffer_, CACHE, CACHE_OPS, CacheService, DB_URL_, DEBT_KINDS, LEDGER_CATS, PropertiesService, SCHEMA, SECRETS, SECRET_OPS, SESSION_TTL, T, Utilities, W, accountLabels_, accountOf_, appendRows_, bkkDate_, checkHash_, checkLockout_, copy_, deleteRow_, fill_, find_, getRow_, getSettings_, hashPassword_, insertRow_, isTrue_, logout, mark_, memberLogin, money_, newId_, newSession_, normDate_, nowIso_, num_, publicConfig_, readTable_, recordFail_, requireSession_, rows_, setSetting_, staffLogin, str_, text_, todayIso_, updateRow_, withLock_ };

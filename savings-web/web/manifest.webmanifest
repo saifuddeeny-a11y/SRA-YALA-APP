@@ -11,10 +11,15 @@
   "theme_color": "#0f5e4b",
   "background_color": "#0a3f33",
   "categories": ["finance", "productivity"],
+  "screenshots": [
+    { "src": "/manual/img/m_home.jpg", "sizes": "585x1266", "type": "image/jpeg", "form_factor": "narrow", "label": "ยอดเงินออมของฉัน" },
+    { "src": "/manual/img/m_sav.jpg", "sizes": "585x1266", "type": "image/jpeg", "form_factor": "narrow", "label": "รายการฝาก-ถอน" },
+    { "src": "/manual/img/r_dash.jpg", "sizes": "585x1266", "type": "image/jpeg", "form_factor": "narrow", "label": "ภาพรวมของเจ้าหน้าที่" }
+  ],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icons/v2/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/v2/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/v2/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/v2/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

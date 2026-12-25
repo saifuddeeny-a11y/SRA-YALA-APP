@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ติดตั้งแอป SRA Savings</title>
+<meta name="description" content="ติดตั้งแอป SRA Savings ลงหน้าจอมือถือ ใช้ได้ทั้ง Android และ iPhone">
+<meta property="og:title" content="ติดตั้งแอป SRA Savings">
+<meta property="og:description" content="ดูยอดเงินออมกลุ่มอาชีพของคุณจากมือถือ">
+<meta property="og:image" content="https://sra-savings.vercel.app/icons/v2/icon-512.png">
+<meta name="theme-color" content="#0a3f33">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/v2/icon-32.png">
+<link rel="apple-touch-icon" href="/icons/v2/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SRA Savings">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --brand: #0f5e4b; --ink: #1d2a25; --deep: #0a3f33; --rule: #bcd3c8; --gold: #f3cf74; --muted: #55665e; --head: 'Prompt', 'Sarabun', sans-serif; --body: 'Sarabun', 'Noto Sans Thai', Tahoma, sans-serif; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: var(--deep); color: #fff; font: 17px/1.7 var(--body); }
+  h1, h2, p, ol { margin: 0; } h1, h2 { font-family: var(--head); font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+  .in { max-width: 1040px; margin: 0 auto; padding: 46px 22px 56px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 60px; align-items: center; min-height: 100vh; }
+  .hero img { width: 168px; height: 168px; display: block; filter: drop-shadow(0 18px 34px rgba(0,0,0,.4)); }
+  .hero h1 { font-size: clamp(31px, 5vw, 44px); margin-top: 26px; } .hero p { margin-top: 10px; font-size: 18px; color: #dcebe4; max-width: 28em; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 12px 30px; border: 0; border-radius: 999px; background: var(--gold); color: #231803; font: 600 18px/1.3 var(--head); text-decoration: none; cursor: pointer; margin-top: 24px; }
+  .open { display: block; margin-top: 18px; color: #fff; }
+  .panel { background: #fbfdfb; color: var(--ink); border-radius: 16px; padding: 26px 28px; }
+  .panel h2 { font-size: 21px; color: var(--brand); padding-bottom: 12px; border-bottom: 2px solid var(--brand); }
+  ol { list-style: none; padding: 0; counter-reset: s; }
+  ol li { counter-increment: s; display: grid; grid-template-columns: 38px 1fr; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+  ol li::before { content: counter(s); font: 700 23px/1.25 var(--head); color: var(--brand); }
+  ol li:last-child { border-bottom: 0; }
+  ol svg { width: 25px; height: 25px; vertical-align: -6px; color: var(--brand); }
+  .warn { background: #fbf0d6; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; color: #4d3604; }
+  .warn .btn { margin-top: 10px; min-height: 46px; font-size: 16px; background: var(--brand); color: #fff; padding: 9px 20px; }
+  details { border-top: 1px solid var(--rule); } summary { cursor: pointer; padding: 13px 0; font-family: var(--head); font-weight: 500; color: var(--brand); }
+  .qr { display: grid; grid-template-columns: 156px 1fr; gap: 20px; align-items: center; padding: 18px 0; } .qr img { width: 156px; height: 156px; }
+  @media (max-width: 820px) { .in { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-top: 34px; min-height: 0; } .hero { text-align: center; } .hero img { margin: 0 auto; width: 144px; height: 144px; } .hero p { margin-left: auto; margin-right: auto; } .panel { padding: 22px 20px; } }
+  @media (max-width: 420px) { .qr { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="in">
+  <div class="hero">
+    <img src="/icons/v2/logo.svg" alt="โลโก้ SRA Savings ต้นกล้างอกจากเหรียญในดาวแปดแฉก">
+    <h1 id="ttl">ติดตั้งแอป SRA Savings</h1>
+    <p id="sub">เปิดดูเงินออมจากหน้าจอมือถือได้ทันที ติดตั้งฟรี และแทบไม่กินพื้นที่เครื่อง</p>
+    <button class="btn" id="go" type="button" hidden>ติดตั้งเลย</button>
+    <a class="btn" id="enter" href="/app/" hidden>เปิดแอป</a>
+    <a class="open" id="skip" href="/app/">ใช้งานบนเว็บโดยไม่ติดตั้ง</a>
+  </div>
+  <div class="panel">
+    <div class="warn" id="inapp" hidden><b>หน้านี้เปิดอยู่ในแอปแชต จึงติดตั้งไม่ได้</b><br><span id="inappTxt">เปิดด้วยเบราว์เซอร์ของเครื่องก่อน</span><br><a class="btn" id="ext" href="#">เปิดในเบราว์เซอร์</a></div>
+    <div id="pc" hidden><h2>ติดตั้งบนมือถือ</h2><div class="qr"><img src="/install/qr.svg" alt="คิวอาร์โค้ดหน้าติดตั้งแอป"><p>เปิดกล้องมือถือ สแกนคิวอาร์โค้ดนี้ แล้วทำตามขั้นตอนในมือถือ</p></div></div>
+    <div id="slot"></div>
+    <div id="android"><h2>Android</h2><ol>
+      <li><span>เปิดหน้านี้ด้วย <b>Chrome</b></span></li>
+      <li><span>กดปุ่ม <b>ติดตั้งเลย</b> ถ้าไม่เห็นปุ่ม ให้กดเมนู <svg viewBox="0 0 24 24" fill="currentColor" aria-label="สามจุด" role="img"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> มุมขวาบน แล้วเลือก <b>เพิ่มลงในหน้าจอหลัก</b> หรือ <b>ติดตั้งแอป</b></span></li>
+      <li><span>กด <b>ติดตั้ง</b> แล้วเปิดแอปจากไอคอนบนหน้าจอ</span></li></ol></div>
+    <div id="ios"><h2>iPhone และ iPad</h2><ol>
+      <li><span>เปิดหน้านี้ด้วย <b>Safari</b></span></li>
+      <li><span>กดปุ่มแชร์ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-label="แชร์" role="img"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> แล้วเลื่อนหา <b>เพิ่มไปยังหน้าจอโฮม</b></span></li>
+      <li><span>กด <b>เพิ่ม</b> แล้วเปิดแอปจากไอคอนบนหน้าจอ</span></li></ol></div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, ua = navigator.userAgent;
+  var ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
+  var chat = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger/i.test(ua), line = /\bLine\//i.test(ua);
+  var alone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // วิธีของเครื่องนี้แสดงก่อน อีกแบบพับไว้
+  var fold = function (id, label) { var d = document.createElement('details'), s = document.createElement('summary'); s.textContent = label; d.appendChild(s); var x = $(id); x.querySelector('h2').remove(); d.appendChild(x); document.querySelector('.panel').appendChild(d); };
+  if (ios) fold('android', 'วิธีติดตั้งบน Android'); else if (android) fold('ios', 'วิธีติดตั้งบน iPhone และ iPad');
+  else { $('pc').hidden = false; fold('android', 'ขั้นตอนบน Android'); fold('ios', 'ขั้นตอนบน iPhone และ iPad'); }
+  if (chat) {
+    $('inapp').hidden = false; var url = location.origin + '/install/';
+    if (line) $('ext').href = url + '?openExternalBrowser=1';
+    else if (android) $('ext').href = 'intent://' + location.host + '/install/#Intent;scheme=https;package=com.android.chrome;end';
+    else { $('ext').hidden = true; $('inappTxt').textContent = 'กดเมนูของแอปนี้ แล้วเลือก “เปิดในเบราว์เซอร์” หรือ “เปิดใน Safari”'; }
+  }
+  var done = function () { $('ttl').textContent = 'ติดตั้งแล้ว พร้อมใช้งาน'; $('sub').textContent = 'เปิดแอปจากไอคอนบนหน้าจอ แล้วเข้าสู่ระบบด้วยรหัสสมาชิกกับรหัสผ่านที่ได้จากเจ้าหน้าที่กลุ่ม'; $('go').hidden = true; $('skip').hidden = true; $('enter').hidden = false; };
+  var ask = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; $('go').hidden = false; });
+  window.addEventListener('appinstalled', done);
+  $('go').onclick = function () { if (!ask) return; ask.prompt(); ask = null; $('go').hidden = true; };
+  if (alone) done();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () { });
+})();
+</script>
+</body>
+</html>
