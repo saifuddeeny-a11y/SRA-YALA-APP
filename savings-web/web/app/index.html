@@ -1827,7 +1827,7 @@ var CFG = window.SRA_CFG;
     };
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); show('ติดตั้งแอปไว้บนหน้าจอมือถือ', () => e.prompt()); });
     window.addEventListener('appinstalled', () => { const d = $('#install'); if (d) d.remove(); });
-    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) setTimeout(() => show('ติดตั้งบน iPhone: กด <b>แชร์</b> แล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b>'), 4000);
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) setTimeout(() => show('ติดตั้งแอปไว้บนหน้าจอ iPhone <a href="/install/" style="color:inherit;font-weight:600">ดูวิธีติดตั้ง</a>'), 4000);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { });
   })();
 })();

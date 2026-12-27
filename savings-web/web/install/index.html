@@ -36,6 +36,9 @@
   ol svg { width: 25px; height: 25px; vertical-align: -6px; color: var(--brand); }
   .warn { background: #fbf0d6; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; color: #4d3604; }
   .warn .btn { margin-top: 10px; min-height: 46px; font-size: 16px; background: var(--brand); color: #fff; padding: 9px 20px; }
+  .v { display: block; margin-top: 6px; } .v i { font-style: normal; font-weight: 600; color: var(--brand); margin-right: 4px; }
+  .tip { background: #eaf3ee; border-radius: 10px; padding: 11px 15px; margin: 6px 0 4px; font-size: 16px; } .tip svg { width: 20px; height: 20px; vertical-align: -4px; color: var(--brand); }
+  figure { margin: 18px 0 8px; } figure video { display: block; width: 100%; max-width: 290px; aspect-ratio: 9/16; margin: 0 auto; border-radius: 14px; background: var(--deep); } figcaption { text-align: center; font-size: 15px; color: var(--muted); margin-top: 8px; }
   details { border-top: 1px solid var(--rule); } summary { cursor: pointer; padding: 13px 0; font-family: var(--head); font-weight: 500; color: var(--brand); }
   .qr { display: grid; grid-template-columns: 156px 1fr; gap: 20px; align-items: center; padding: 18px 0; } .qr img { width: 156px; height: 156px; }
   @media (max-width: 820px) { .in { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-top: 34px; min-height: 0; } .hero { text-align: center; } .hero img { margin: 0 auto; width: 144px; height: 144px; } .hero p { margin-left: auto; margin-right: auto; } .panel { padding: 22px 20px; } }
@@ -58,12 +61,21 @@
     <div id="slot"></div>
     <div id="android"><h2>Android</h2><ol>
       <li><span>เปิดหน้านี้ด้วย <b>Chrome</b></span></li>
-      <li><span>กดปุ่ม <b>ติดตั้งเลย</b> ถ้าไม่เห็นปุ่ม ให้กดเมนู <svg viewBox="0 0 24 24" fill="currentColor" aria-label="สามจุด" role="img"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> มุมขวาบน แล้วเลือก <b>เพิ่มลงในหน้าจอหลัก</b> หรือ <b>ติดตั้งแอป</b></span></li>
-      <li><span>กด <b>ติดตั้ง</b> แล้วเปิดแอปจากไอคอนบนหน้าจอ</span></li></ol></div>
+      <li><span>กดปุ่ม <b>ติดตั้งเลย</b> แล้วกด <b>ติดตั้ง</b> อีกครั้ง</span></li>
+      <li><span>เปิดแอปจากไอคอนบนหน้าจอ</span></li></ol>
+      <p class="tip"><b>ไม่เห็นปุ่มติดตั้งเลย</b> กดเมนู <svg viewBox="0 0 24 24" fill="currentColor" aria-label="สามจุด" role="img"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> มุมขวาบน เลือก <b>ติดตั้งและสร้างทางลัด</b> แล้วกด <b>ติดตั้ง</b> บางเครื่องเมนูนี้ชื่อ <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></p>
+      <figure><video controls playsinline preload="none" poster="/video/install-android.jpg" src="/video/install-android.mp4" aria-label="คลิปวิธีติดตั้งบน Android"></video><figcaption>คลิปวิธีติดตั้งบน Android</figcaption></figure></div>
     <div id="ios"><h2>iPhone และ iPad</h2><ol>
       <li><span>เปิดหน้านี้ด้วย <b>Safari</b></span></li>
-      <li><span>กดปุ่มแชร์ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-label="แชร์" role="img"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> แล้วเลื่อนหา <b>เพิ่มไปยังหน้าจอโฮม</b></span></li>
-      <li><span>กด <b>เพิ่ม</b> แล้วเปิดแอปจากไอคอนบนหน้าจอ</span></li></ol></div>
+      <li><span>เปิดเมนู <b>แชร์</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-label="แชร์" role="img"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>
+        <span class="v" data-v="27"><i>iOS 27</i> แตะ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-label="เมนูหน้า" role="img"><path d="M4 7h16M4 12h16M4 17h16"/></svg> ด้านซ้ายของช่องที่อยู่ แล้วแตะ <b>แชร์</b></span>
+        <span class="v" data-v="26"><i>iOS 26</i> แตะ <svg viewBox="0 0 24 24" fill="currentColor" aria-label="อื่นๆ" role="img"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg> ด้านขวาของช่องที่อยู่ แล้วแตะ <b>แชร์</b></span>
+        <span class="v" data-v="18"><i>iOS 18 หรือเก่ากว่า</i> แตะ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-label="แชร์" role="img"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> ที่แถบด้านล่าง</span></span></li>
+      <li><span>เลื่อนรายการลง แล้วแตะ <b>เพิ่มไปยังหน้าจอโฮม</b></span></li>
+      <li><span>แตะ <b>เพิ่ม</b> โดยเปิด <b>เปิดเป็นแอปหน้าเว็บ</b> ไว้ ถ้ามีให้เลือก</span></li>
+      <li><span>เปิดแอปจากไอคอนบนหน้าจอ</span></li></ol>
+      <p class="tip"><b>เห็นปุ่มแชร์อยู่บนแถบแล้ว</b> แตะได้เลย ถ้าในรายการไม่มี เพิ่มไปยังหน้าจอโฮม ให้เลื่อนลงล่างสุด แตะ <b>แก้ไขการทำงาน</b> แล้วเพิ่มเข้ามา</p>
+      <figure><video controls playsinline preload="none" poster="/video/install-iphone.jpg" src="/video/install-iphone.mp4" aria-label="คลิปวิธีติดตั้งบน iPhone"></video><figcaption>คลิปวิธีติดตั้งบน iPhone</figcaption></figure></div>
   </div>
 </main>
 <script>
@@ -77,6 +89,9 @@
   var fold = function (id, label) { var d = document.createElement('details'), s = document.createElement('summary'); s.textContent = label; d.appendChild(s); var x = $(id); x.querySelector('h2').remove(); d.appendChild(x); document.querySelector('.panel').appendChild(d); };
   if (ios) fold('android', 'วิธีติดตั้งบน Android'); else if (android) fold('ios', 'วิธีติดตั้งบน iPhone และ iPad');
   else { $('pc').hidden = false; fold('android', 'ขั้นตอนบน Android'); fold('ios', 'ขั้นตอนบน iPhone และ iPad'); }
+  // ปุ่มแชร์ของ Safari อยู่คนละที่ในแต่ละรุ่น แสดงเฉพาะของเครื่องนี้ ถ้ารู้รุ่น
+  var ver = ios && !chat && /Version\/(\d+)/.exec(ua);
+  if (ver) { var mine = +ver[1] >= 27 ? '27' : +ver[1] === 26 ? '26' : '18'; document.querySelectorAll('.v').forEach(function (x) { x.hidden = x.dataset.v !== mine; }); }
   if (chat) {
     $('inapp').hidden = false; var url = location.origin + '/install/';
     if (line) $('ext').href = url + '?openExternalBrowser=1';
